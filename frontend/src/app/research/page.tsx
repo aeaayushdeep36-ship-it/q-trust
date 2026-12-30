@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
+import { CountUp } from "@/components/ui/count-up.client";
 import { StatusPill, type StatusTone } from "@/components/ui/status-pill";
 import { CodeBlock } from "@/components/ui/code-block";
 import { ScrollX } from "@/components/ui/scroll-x";
@@ -12,7 +15,7 @@ export const metadata: Metadata = {
     "An independent re-execution of every headline number in the Q-Trust paper, from the shipped artifacts alone — including the three claims that did not reproduce.",
 };
 
-const REPO = "https://github.com/humoge7502/q-trust";
+const REPO = "https://github.com/aeaayushdeep36-ship-it/q-trust";
 const REANALYSIS = `${REPO}/blob/main/paper/REANALYSIS.md`;
 const EVAL_V4 = `${REPO}/blob/main/qtrust_ai/artifacts/eval_dedup_v4.json`;
 const EXPERIMENTS = `${REPO}/blob/main/EXPERIMENTS.md`;
@@ -132,7 +135,7 @@ const CONTROL_ROWS = [
 /*  Small pieces                                                               */
 /* -------------------------------------------------------------------------- */
 
-function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
+function Stat({ value, label, note }: { value: ReactNode; label: string; note?: string }) {
   return (
     <div>
       <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.05em] text-foreground tabular-nums sm:text-5xl">
@@ -173,14 +176,15 @@ function SectionHead({
 export default function ResearchPage() {
   return (
     <main className="flex-1 bg-canvas text-foreground">
+      <ScrollProgress />
       {/* Header */}
-      <header className="relative overflow-hidden bg-night text-night-ink">
+      <header className="qtrust-hero relative overflow-hidden bg-night text-night-ink">
         <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
         <div
           className="hero-orb hero-orb-two pointer-events-none absolute -right-40 -top-24 h-[32rem] w-[32rem] rounded-full"
           aria-hidden="true"
         />
-        <div className="relative mx-auto max-w-[86rem] px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16 lg:px-12">
+        <div className="hero-enter relative mx-auto max-w-[86rem] px-5 pb-14 pt-12 sm:px-8 sm:pb-16 sm:pt-16 lg:px-12">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="flex items-center gap-3 text-micro font-semibold uppercase tracking-[0.28em] text-quantum-soft">
               <span className="h-px w-10 bg-quantum-soft" aria-hidden="true" />
@@ -287,18 +291,18 @@ export default function ResearchPage() {
                 </a>
               </div>
             </div>
-            <div className="grid grid-cols-2 content-start gap-8 border-warning-border lg:border-l lg:pl-10">
+            <Reveal variant="rise" className="grid grid-cols-2 content-start gap-8 border-warning-border lg:border-l lg:pl-10">
               <Stat
-                value="0.9205"
+                value={<CountUp to={0.9205} decimals={4} />}
                 label="Clean v4 F1"
                 note="keep_longest de-dup view, 0.50 gate"
               />
               <Stat
-                value="0 %"
+                value={<CountUp to={0} suffix=" %" />}
                 label="Path overlap"
                 note="v4 train/eval; v1 was 87.6 %"
               />
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -325,35 +329,37 @@ export default function ResearchPage() {
             </p>
           </div>
 
-          <ScrollX label="Reproduction status table" className="mt-8 rounded-xl border border-border bg-canvas-raised">
-            <table className="w-full min-w-[46rem] text-left text-sm">
-              <caption className="sr-only">
-                Reproduction status of each headline claim in the paper
-              </caption>
-              <thead>
-                <tr className="border-b border-border bg-canvas text-micro uppercase tracking-[0.14em] text-muted-foreground">
-                  <th scope="col" className="px-5 py-3 font-semibold">Claim</th>
-                  <th scope="col" className="px-5 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-5 py-3 font-semibold">Re-measured</th>
-                </tr>
-              </thead>
-              <tbody>
-                {CLAIMS.map((row) => (
-                  <tr key={row.claim} className="border-b border-border last:border-0">
-                    <th scope="row" className="max-w-[18rem] px-5 py-4 text-left align-top font-medium text-foreground">
-                      {row.claim}
-                    </th>
-                    <td className="whitespace-nowrap px-5 py-4 align-top">
-                      <StatusPill tone={STATUS_TONE[row.status]}>{row.status}</StatusPill>
-                    </td>
-                    <td className="px-5 py-4 align-top text-micro leading-6 text-muted-foreground">
-                      {row.measured}
-                    </td>
+          <Reveal variant="rise">
+            <ScrollX label="Reproduction status table" className="mt-8 rounded-xl border border-border bg-canvas-raised">
+              <table className="w-full min-w-[46rem] text-left text-sm">
+                <caption className="sr-only">
+                  Reproduction status of each headline claim in the paper
+                </caption>
+                <thead>
+                  <tr className="border-b border-border bg-canvas text-micro uppercase tracking-[0.14em] text-muted-foreground">
+                    <th scope="col" className="px-5 py-3 font-semibold">Claim</th>
+                    <th scope="col" className="px-5 py-3 font-semibold">Status</th>
+                    <th scope="col" className="px-5 py-3 font-semibold">Re-measured</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollX>
+                </thead>
+                <tbody>
+                  {CLAIMS.map((row) => (
+                    <tr key={row.claim} className="border-b border-border transition-colors hover:bg-canvas/60 last:border-0">
+                      <th scope="row" className="max-w-[18rem] px-5 py-4 text-left align-top font-medium text-foreground">
+                        {row.claim}
+                      </th>
+                      <td className="whitespace-nowrap px-5 py-4 align-top">
+                        <StatusPill tone={STATUS_TONE[row.status]}>{row.status}</StatusPill>
+                      </td>
+                      <td className="px-5 py-4 align-top text-micro leading-6 text-muted-foreground">
+                        {row.measured}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollX>
+          </Reveal>
         </div>
       </section>
 
@@ -370,22 +376,28 @@ export default function ResearchPage() {
             The classifier is real. The headline number is not.
           </h2>
 
-          <div className="mt-10 grid gap-10 border-t border-border pt-8 sm:grid-cols-3">
-            <Stat
-              value="0.9395"
-              label="Re-measured F1"
-              note="against a reported 0.9525 on the same split, from the shipped weights"
-            />
-            <Stat
-              value="+48"
-              label="Extra false positives"
-              note="the whole gap is a decision-boundary shift, not a ranking failure"
-            />
-            <Stat
-              value="0.695"
-              label="Macro-F1 across languages"
-              note="the headline is a C-language number; Python scores 0.465"
-            />
+          <div data-reveal-group className="mt-10 grid gap-10 border-t border-border pt-8 sm:grid-cols-3">
+            <Reveal variant="rise">
+              <Stat
+                value={<CountUp to={0.9395} decimals={4} />}
+                label="Re-measured F1"
+                note="against a reported 0.9525 on the same split, from the shipped weights"
+              />
+            </Reveal>
+            <Reveal variant="rise">
+              <Stat
+                value={<CountUp to={48} prefix="+" />}
+                label="Extra false positives"
+                note="the whole gap is a decision-boundary shift, not a ranking failure"
+              />
+            </Reveal>
+            <Reveal variant="rise">
+              <Stat
+                value={<CountUp to={0.695} decimals={3} />}
+                label="Macro-F1 across languages"
+                note="the headline is a C-language number; Python scores 0.465"
+              />
+            </Reveal>
           </div>
 
           <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
@@ -484,13 +496,13 @@ export default function ResearchPage() {
             The planner numbers reproduce exactly. They are also circular.
           </h2>
 
-          <div className="mt-10 grid gap-8 border-t border-white/15 pt-8 sm:grid-cols-3">
+          <div data-reveal-group className="mt-10 grid gap-8 border-t border-white/15 pt-8 sm:grid-cols-3">
             {[
-              { value: "0.7210", label: "Tie-aware ceiling", note: "401 of 803 pairs are tied, so this is the maximum attainable τ_b" },
-              { value: "42 / 42", label: "Key-size sort matches", note: "a sort on key size alone reproduces the doctrine ordering on every estate" },
-              { value: "0.7168", label: "Ridge regression", note: "six features, seven parameters — identical to the GNN to four decimals" },
+              { value: <CountUp to={0.7210} decimals={4} />, label: "Tie-aware ceiling", note: "401 of 803 pairs are tied, so this is the maximum attainable τ_b" },
+              { value: <CountUp to={42} suffix=" / 42" />, label: "Key-size sort matches", note: "a sort on key size alone reproduces the doctrine ordering on every estate" },
+              { value: <CountUp to={0.7168} decimals={4} />, label: "Ridge regression", note: "six features, seven parameters — identical to the GNN to four decimals" },
             ].map((item) => (
-              <div key={item.label}>
+              <Reveal key={item.label} variant="rise">
                 <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.05em] text-night-ink tabular-nums sm:text-5xl">
                   {item.value}
                 </p>
@@ -498,7 +510,7 @@ export default function ResearchPage() {
                   {item.label}
                 </p>
                 <p className="mt-2 text-micro leading-5 text-night-ink-soft">{item.note}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
 

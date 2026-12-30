@@ -124,12 +124,12 @@ export default function RLPlanViewer() {
             <StatusPill tone={result.method === "rl_policy" ? "info" : "warning"}>
               {result.method}
             </StatusPill>
-            <span>· {result.migration_order.length} steps</span>
+            <span className="tabular-nums">· {result.migration_order.length} steps</span>
           </p>
           <ol className="space-y-1.5">
             {result.migration_order.map((step, i) => (
               <li key={i} className="flex items-center gap-2 text-micro">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-qtrust-50 font-mono text-label text-qtrust-700">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-qtrust-50 font-mono text-label tabular-nums text-qtrust-700">
                   {i + 1}
                 </span>
                 <span className="font-mono text-micro text-foreground">

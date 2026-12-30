@@ -88,7 +88,7 @@ export default async function VerificationPage({ params }: Props) {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Header — the unified app-layer treatment: mono eyebrow, display
             title, muted lede, with the status badge as the header action. */}
-        <header className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <header className="hero-enter mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Public verification
@@ -104,7 +104,7 @@ export default async function VerificationPage({ params }: Props) {
         </header>
 
         {/* Asset ID + key facts */}
-        <section className="rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
+        <section className="panel-in rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold text-foreground">Asset details</h2>
           <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <Field label="Asset ID" value={asset.asset_id} mono />
@@ -123,7 +123,7 @@ export default async function VerificationPage({ params }: Props) {
         </section>
 
         {/* Provenance graph */}
-        <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
+        <section className="panel-in mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold text-foreground">
             Provenance graph
           </h2>
@@ -195,7 +195,7 @@ crypto-inspector verify ${safeAssetId}`}</code>
             href={`${verification.chain_id === 8453 ? "https://basescan.org" : "https://sepolia.basescan.org"}/address/${verification.org_did}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
           >
             View on Basescan
             <ArrowTopRightOnSquareIcon className="h-3 w-3" />

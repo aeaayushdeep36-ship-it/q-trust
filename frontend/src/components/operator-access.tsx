@@ -44,7 +44,14 @@ interface Feedback {
   message: string;
 }
 
-function KeyField({ onSaved }: { onSaved?: () => void }) {
+function KeyField({
+  onSaved,
+  surface = "light",
+}: {
+  onSaved?: () => void;
+  surface?: "light" | "dark";
+}) {
+  const isDark = surface === "dark";
   const keyId = useId();
   const helpId = `${keyId}-help`;
   const statusId = `${keyId}-status`;
@@ -108,7 +115,10 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <div className="mt-3">
-      <label htmlFor={keyId} className="block text-micro font-medium text-neutral">
+      <label
+        htmlFor={keyId}
+        className={`block text-micro font-medium ${isDark ? "text-night-ink" : "text-neutral"}`}
+      >
         Q-Trust API key
       </label>
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -134,21 +144,55 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
                 ? `Stored: ${maskKey(current)}`
                 : "Paste your API key"
           }
-          className="max-w-xs font-mono"
+          className={`max-w-xs font-mono ${
+            isDark
+              ? "border-night-edge bg-night-raised text-night-ink ring-offset-night placeholder:text-night-ink-soft focus-visible:border-quantum focus-visible:ring-quantum/25"
+              : ""
+          }`}
         />
-        <Button size="sm" onClick={() => void save()} disabled={!draft.trim() || pending}>
+        <Button
+          size="sm"
+          onClick={() => void save()}
+          disabled={!draft.trim() || pending}
+          className={
+            isDark
+              ? "bg-quantum text-night hover:bg-quantum-soft focus-visible:ring-quantum"
+              : undefined
+          }
+        >
           {pending ? "Exchanging…" : "Save key"}
         </Button>
         {hasCredential ? (
-          <Button size="sm" variant="ghost" onClick={clear}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={clear}
+            className={
+              isDark
+                ? "text-night-ink-soft hover:bg-white/10 hover:text-night-ink focus-visible:ring-quantum"
+                : undefined
+            }
+          >
             Clear
           </Button>
         ) : null}
       </div>
-      <p id={helpId} className="mt-2 max-w-prose text-micro leading-5 text-muted-foreground">
+      <p
+        id={helpId}
+        className={`mt-2 max-w-prose text-micro leading-5 ${
+          isDark ? "text-night-ink-soft" : "text-muted-foreground"
+        }`}
+      >
         Your key is exchanged once for a short-lived session token and is not stored in
         the browser; the token is sent to the same-origin API proxy and forwarded as the
-        backend <code className="rounded bg-neutral-surface px-1">x-api-key</code>. If the
+        backend{" "}
+        <code
+          className={`rounded px-1 ${
+            isDark ? "bg-night-raised text-night-ink" : "bg-neutral-surface"
+          }`}
+        >
+          x-api-key
+        </code>. If the
         session service is unavailable, the key is kept in this tab&rsquo;s session
         storage only. The server-side admin key is never used for privileged routes, so
         each operator should use their own key.
@@ -157,7 +201,7 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
         <p
           id={statusId}
           role={feedback.tone === "error" ? "alert" : "status"}
-          className={`mt-2 text-micro font-medium ${feedback.tone === "error" ? "text-danger" : "text-success"}`}
+          className={`mt-2 text-micro font-medium ${feedback.tone === "error" ? (isDark ? "text-night-danger" : "text-danger") : (isDark ? "text-night-success" : "text-success")}`}
         >
           {feedback.message}
         </p>
@@ -192,9 +236,9 @@ export function OperatorAccessPanel({
   if (variant === "strip") {
     return (
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-micro font-medium text-muted-foreground transition hover:border-slate-400 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-micro font-medium text-muted-foreground transition hover:border-muted-foreground/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 [&::-webkit-details-marker]:hidden">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${hasCredential ? "bg-success" : "bg-slate-400"}`}
+            className={`h-1.5 w-1.5 rounded-full ${hasCredential ? "bg-success" : "bg-muted-foreground"}`}
             aria-hidden="true"
           />
           Operator access
@@ -246,21 +290,34 @@ export function OperatorAccessPanel({
 export function OperatorAccessInline({
   endpoint,
   onSaved,
+  surface = "light",
 }: {
   endpoint: string;
   onSaved?: () => void;
+  surface?: "light" | "dark";
 }) {
   const current = useOperatorKey();
+  const isDark = surface === "dark";
   return (
     <div
       role="alert"
       data-tone="warning"
-      className="mt-3 rounded-lg border border-warning-border bg-warning-surface p-3 text-micro text-warning"
+      className={`mt-3 rounded-lg border p-3 text-micro ${
+        isDark
+          ? "border-night-warning/30 bg-night-warning-surface text-night-warning"
+          : "border-warning-border bg-warning-surface text-warning"
+      }`}
     >
       <p className="font-semibold">Operator access required</p>
       <p className="mt-1 leading-5">
-        <code className="rounded bg-card/70 px-1 font-mono">{endpoint}</code> requires
-        caller-supplied operator credentials, so it needs an API key. Add your Q-Trust API
+        <code
+          className={`rounded px-1 font-mono ${
+            isDark ? "bg-night-raised text-night-ink" : "bg-card/70"
+          }`}
+        >
+          {endpoint}
+        </code>{" "}
+        requires caller-supplied operator credentials, so it needs an API key. Add your Q-Trust API
         key to continue, or call the API directly with your own key.
       </p>
       {current ? (
@@ -269,7 +326,7 @@ export function OperatorAccessInline({
           Check that the key is valid and not revoked.
         </p>
       ) : (
-        <KeyField onSaved={onSaved} />
+        <KeyField onSaved={onSaved} surface={surface} />
       )}
     </div>
   );

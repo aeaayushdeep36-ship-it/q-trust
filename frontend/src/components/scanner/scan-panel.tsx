@@ -455,7 +455,7 @@ export function ScanPanel({ state }: { state: ScannerState }) {
 
             {/* Findings table — the only table on this surface: the audit
                 counts `table tbody tr` here and expects the finding rows. */}
-            <div className="mt-4 hidden overflow-x-auto rounded-xl border border-border md:block">
+            <div tabIndex={0} role="region" aria-label="Scan findings table" className="mt-4 hidden overflow-x-auto rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 md:block">
               <table className="w-full text-left text-xs">
                 <caption className="sr-only">Scan findings</caption>
                 <thead>

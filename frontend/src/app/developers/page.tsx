@@ -66,11 +66,11 @@ export default function DevelopersPage() {
       <ScrollProgress />
       <main>
         <section
-          className="relative overflow-hidden border-b border-white/10"
+          className="qtrust-hero relative overflow-hidden border-b border-white/10 bg-night"
           aria-labelledby="dev-heading"
         >
           <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
+          <div className="hero-enter relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <Eyebrow>For developers</Eyebrow>
             <h1
               id="dev-heading"
@@ -139,9 +139,9 @@ export default function DevelopersPage() {
                 </h2>
               </div>
             </Reveal>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div data-reveal-group className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {SCENARIO_STEPS.map((step, index) => (
-                <Reveal key={step.title} delay={index * 80}>
+                <Reveal key={step.title} variant="rise">
                   <article className="flex h-full flex-col justify-between border-t border-border pt-5">
                     <div>
                       <span className="font-mono text-xs font-semibold text-muted-foreground">

@@ -48,6 +48,9 @@ export function loadGsap() {
 /** True when the visitor asked for reduced motion. Read once per call —
  *  callers should treat a change mid-session as out of scope. */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }

@@ -20,6 +20,7 @@ import {
   PanelTitle,
   SectionHeading,
 } from "@/components/ui/panel";
+import { CountUp } from "@/components/ui/count-up.client";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRightIcon, ArrowTopRightOnSquareIcon, ShieldCheckIcon, XCircleIcon } from "@/app/icons";
@@ -102,18 +103,18 @@ export function TrustLedgerView() {
 
       {/* Top telemetry summary */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Panel>
+        <Panel className="card-lift">
           <PanelBody>
             <PanelTitle>01 / Protocol contracts</PanelTitle>
             <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
-              {snapshot?.contracts.total_protocol_contracts ?? 11}
+              <CountUp to={snapshot?.contracts.total_protocol_contracts ?? 11} />
             </p>
             <p className="mt-1 text-micro text-muted-foreground">
               UUPS registries · 7-day timelock governance
             </p>
           </PanelBody>
         </Panel>
-        <Panel>
+        <Panel className="card-lift">
           <PanelBody>
             <PanelTitle>02 / Evidence chain</PanelTitle>
             {loading ? (
@@ -122,7 +123,7 @@ export function TrustLedgerView() {
               <>
                 <div className="mt-2 flex items-center gap-2">
                   <span className="font-mono text-3xl font-semibold text-foreground tabular-nums">
-                    {snapshot?.evidence_chain.length ?? entries.length}
+                    <CountUp to={snapshot?.evidence_chain.length ?? entries.length} />
                   </span>
                   {chainValid === true ? (
                     <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3 w-3" />}>
@@ -143,7 +144,7 @@ export function TrustLedgerView() {
             )}
           </PanelBody>
         </Panel>
-        <Panel>
+        <Panel className="card-lift">
           <PanelBody>
             <PanelTitle>03 / Recorded scans</PanelTitle>
             {loading ? (
@@ -151,7 +152,7 @@ export function TrustLedgerView() {
             ) : (
               <>
                 <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
-                  {snapshot?.scan_stats.totalScans ?? 0}
+                  <CountUp to={snapshot?.scan_stats.totalScans ?? 0} />
                 </p>
                 <p className="mt-1 text-micro text-muted-foreground">
                   {snapshot?.scan_stats.totalFindings ?? 0} findings hashed · target paths never stored
@@ -160,7 +161,7 @@ export function TrustLedgerView() {
             )}
           </PanelBody>
         </Panel>
-        <Panel>
+        <Panel className="card-lift">
           <PanelBody>
             <PanelTitle>04 / Open corpus &amp; detector</PanelTitle>
             <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
@@ -185,7 +186,7 @@ export function TrustLedgerView() {
           <PanelActions>
             <Link
               href="/v"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600 hover:text-qtrust-600"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600 hover:text-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
             >
               Look up any Asset ID <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -197,7 +198,7 @@ export function TrustLedgerView() {
               <Link
                 key={rec.assetId}
                 href={`/v/${rec.assetId}`}
-                className="group rounded-xl border border-border bg-canvas p-4 transition hover:border-qtrust-600"
+                className="group rounded-xl border border-border bg-canvas p-4 transition hover:border-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-foreground group-hover:text-qtrust-600">
@@ -235,7 +236,7 @@ export function TrustLedgerView() {
             </button>
             <Link
               href="/scanner"
-              className="rounded-lg bg-qtrust-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-qtrust-700"
+              className="rounded-lg bg-qtrust-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-qtrust-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
             >
               Append new scan
             </Link>
@@ -252,7 +253,7 @@ export function TrustLedgerView() {
               <p className="text-sm font-medium text-foreground">No evidence chain entries in this store yet</p>
               <p className="mx-auto mt-1 max-w-md text-micro text-muted-foreground">
                 Run a scan in the{" "}
-                <Link href="/scanner" className="font-medium text-qtrust-600 underline">
+                <Link href="/scanner" className="font-medium text-qtrust-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
                   PQC Scanner
                 </Link>{" "}
                 and click &ldquo;Create evidence record&rdquo; on the Evidence tab to mint block #0 of the hash chain.
@@ -318,7 +319,7 @@ export function TrustLedgerView() {
                         href={`${explorerUrl}/address/${reg.address}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-micro text-qtrust-600 hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-micro text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
                       >
                         {reg.address.slice(0, 8)}…{reg.address.slice(-6)}
                         <ArrowTopRightOnSquareIcon className="h-3 w-3" aria-hidden="true" />
@@ -342,7 +343,7 @@ export function TrustLedgerView() {
             <PanelActions>
               <Link
                 href="/certify"
-                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600 hover:text-qtrust-600"
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600 hover:text-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
               >
                 Verify a bundle
               </Link>
@@ -387,7 +388,7 @@ export function TrustLedgerView() {
             ) : (
               <p className="text-xs text-muted-foreground">
                 Issuer identity unavailable while offline — pass a pinned DID directly on{" "}
-                <Link href="/certify" className="font-medium text-qtrust-600 underline">
+                <Link href="/certify" className="font-medium text-qtrust-600 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
                   /certify
                 </Link>
                 .

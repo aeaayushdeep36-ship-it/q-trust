@@ -19,8 +19,8 @@ const KEY_SIZES = [1024, 2048, 3072, 4096] as const;
 /**
  * Urgency band as a semantic tone rather than a raw colour.
  *
- * This previously returned `text-red-600` / `text-orange-600` / `text-amber-600`
- * / `text-green-600`. `orange` is not part of the product's palette at all,
+ * This previously returned raw utility color classes outside the semantic
+ * theme scale,
  * and the rest duplicated (without matching) the risk and state tokens used
  * elsewhere — the same "high risk" state rendered in three different colours
  * depending on which panel you looked at.
@@ -119,7 +119,7 @@ export default function QuantumThreatPanel() {
             <dd className="flex items-center gap-2">
               <StatusPill tone={u.tone}>{u.label}</StatusPill>
               {result.estimated_breakable_year !== null && (
-                <span className="font-mono text-micro text-muted-foreground">
+                <span className="font-mono text-micro tabular-nums text-muted-foreground">
                   ~{result.estimated_breakable_year}
                 </span>
               )}
@@ -127,13 +127,13 @@ export default function QuantumThreatPanel() {
           </div>
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">Logical qubits</dt>
-            <dd className="font-mono">
+            <dd className="font-mono tabular-nums">
               {result.logical_qubits_needed.toLocaleString()}
             </dd>
           </div>
           <div className="flex items-center justify-between">
             <dt className="text-muted-foreground">Physical qubits</dt>
-            <dd className="font-mono">
+            <dd className="font-mono tabular-nums">
               {result.physical_qubits_needed.toLocaleString()}
             </dd>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 const emptySubscribe = (): (() => void) => () => {};
@@ -17,6 +17,27 @@ export function useMounted(): boolean {
     () => true, // client snapshot
     () => false, // server snapshot
   );
+}
+
+/**
+ * Bounds wallet/role gate loading states so `<GateLoading />` never hangs
+ * indefinitely when a wallet provider or role lookup stalls.
+ */
+export function useGateTimeout(active: boolean, ms = 2500): boolean {
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+    const id = window.setTimeout(() => setTimedOut(true), ms);
+    return () => {
+      window.clearTimeout(id);
+      setTimedOut(false);
+    };
+  }, [active, ms]);
+
+  return active && timedOut;
 }
 
 interface WalletGateProps {
@@ -55,7 +76,7 @@ export function GateLoading() {
     >
       <div className="flex flex-col items-center gap-3">
         <div
-          className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-border border-t-qtrust-600"
+          className="h-6 w-6 animate-spin motion-reduce:animate-none rounded-full border-2 border-neutral-border border-t-qtrust-600 motion-reduce:border-t-qtrust-400"
           aria-hidden="true"
         />
         <span className="text-sm text-muted-foreground">Checking wallet…</span>

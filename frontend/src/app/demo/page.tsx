@@ -67,12 +67,12 @@ export default function DemoPage() {
       <ScrollProgress />
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden border-b border-white/10" aria-labelledby="demo-heading">
+        <section className="qtrust-hero relative overflow-hidden border-b border-white/10 bg-night" aria-labelledby="demo-heading">
           <div
             className="hero-grid pointer-events-none absolute inset-0"
             aria-hidden="true"
           />
-          <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
+          <div className="hero-enter relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <Eyebrow>Product demo</Eyebrow>
             {/* text-display-md carries the clamp scale, line-height, and
                 tracking as tokens (globals.css @theme) — no one-off clamp. */}

@@ -151,7 +151,7 @@ export function PqcLabView() {
                 type="checkbox"
                 checked={tamperTest}
                 onChange={(e) => setTamperTest(e.target.checked)}
-                className="rounded border-border"
+                className="rounded border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-1"
               />
               Run negative 1-byte tamper check (must fail closed)
             </label>
@@ -247,7 +247,7 @@ export function PqcLabView() {
         <PanelBody className="space-y-4">
           {bench ? (
             <>
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div tabIndex={0} role="region" aria-label="PQC benchmark comparison table" className="overflow-x-auto rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-border bg-canvas text-label uppercase tracking-[0.12em] text-muted-foreground">
@@ -302,10 +302,10 @@ export function PqcLabView() {
           )}
 
           <div className="flex flex-wrap gap-4 border-t border-border pt-4 text-xs font-semibold">
-            <Link href="/passport" className="inline-flex items-center gap-1 text-qtrust-600 hover:underline">
+            <Link href="/passport" className="inline-flex items-center gap-1 rounded-sm text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
               Open Quantum Readiness Passport <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <Link href="/scanner" className="inline-flex items-center gap-1 text-foreground hover:underline">
+            <Link href="/scanner" className="inline-flex items-center gap-1 rounded-sm text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
               Scan a codebase &amp; plan migration <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

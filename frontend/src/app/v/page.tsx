@@ -12,6 +12,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRightIcon } from "@/app/icons";
 import { JsonLd } from "@/components/json-ld";
+import { Reveal } from "@/components/scroll-effects.client";
 import { CodeBlock } from "@/components/ui/code-block";
 import { VerifyForm } from "@/components/verify-form.client";
 import { TxVerifier } from "@/components/tx-verifier.client";
@@ -64,20 +65,22 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
     <main className="flex-1 bg-canvas text-foreground">
       <JsonLd />
       <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          Public verification
-        </p>
-        <h1 className="mt-6 max-w-2xl font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
-          Check the record yourself.
-        </h1>
-        <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
-          Q-Trust&apos;s claim is that a migration can be independently
-          inspected. This is where that claim is tested — paste an asset ID and
-          read the on-chain record without trusting this interface or anyone
-          operating it.
-        </p>
+        <div className="hero-enter">
+          <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Public verification
+          </p>
+          <h1 className="mt-6 max-w-2xl font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
+            Check the record yourself.
+          </h1>
+          <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
+            Q-Trust&apos;s claim is that a migration can be independently
+            inspected. This is where that claim is tested — paste an asset ID and
+            read the on-chain record without trusting this interface or anyone
+            operating it.
+          </p>
+        </div>
 
-        <div className="mt-10 rounded-2xl border border-border bg-canvas-raised p-6 shadow-sm sm:p-8">
+        <Reveal variant="rise" className="mt-10 rounded-2xl border border-border bg-canvas-raised p-6 shadow-sm sm:p-8">
           <VerifyForm />
           {raw && !resolved ? (
             <p
@@ -88,14 +91,16 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
               hexadecimal characters.
             </p>
           ) : null}
-        </div>
+        </Reveal>
 
-        <section aria-labelledby="tx-verify-heading" className="mt-10">
-          <h2 id="tx-verify-heading" className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground">
-            Or inspect a Base Sepolia transaction hash directly
-          </h2>
-          <TxVerifier initialHash={typeof txParam === "string" ? txParam : ""} />
-        </section>
+        <Reveal variant="rise" delay={60}>
+          <section aria-labelledby="tx-verify-heading" className="mt-10">
+            <h2 id="tx-verify-heading" className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground">
+              Or inspect a Base Sepolia transaction hash directly
+            </h2>
+            <TxVerifier initialHash={typeof txParam === "string" ? txParam : ""} />
+          </section>
+        </Reveal>
 
         <dl className="mt-10 grid border-t border-border sm:grid-cols-3">
           {EXPLAINER.map((item, index) => (

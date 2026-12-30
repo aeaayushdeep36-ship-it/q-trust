@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CountUp } from "@/components/ui/count-up.client";
 
 /**
  * Regulatory deadline countdown — the differentiating "time pressure" view
@@ -88,7 +89,7 @@ export function DeadlineCountdown() {
               <div
                 className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${tone}`}
               >
-                {value === null ? "––––" : value.toLocaleString("en-US")}
+                {value === null ? "––––" : <CountUp to={value} format="grouped" duration={0.9} />}
                 {value !== null && (
                   <span className="ml-1.5 text-xs font-normal text-night-ink-soft">
                     days

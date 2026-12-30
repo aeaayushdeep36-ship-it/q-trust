@@ -29,6 +29,7 @@ export interface TourClip {
   src: string;
   title: string;
   copy: string;
+  poster?: string;
 }
 
 interface HorizontalTourProps {
@@ -145,7 +146,7 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
         >
           {clips.map((clip) => (
             <article key={clip.src} className="tour-slide flex h-full flex-col">
-              <VideoFrame src={clip.src} title={clip.title} className="aspect-video">
+              <VideoFrame src={clip.src} title={clip.title} poster={clip.poster} className="aspect-video">
                 {clip.title}
               </VideoFrame>
               <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">{clip.title}</h3>

@@ -38,7 +38,9 @@ const COMMANDS: CommandItem[] = [
   { group: "Work", label: "PQC Verification Lab", hint: "Live FIPS 203 ML-KEM, 204 ML-DSA & 205 SLH-DSA proofs", href: "/pqc-lab" },
   { group: "Navigate", label: "Trust Ledger", hint: "Base Sepolia registries & evidence hash chain", href: "/ledger" },
   { group: "Navigate", label: "Dashboard", hint: "Organization home", href: "/dashboard" },
+  { group: "Navigate", label: "Enterprise Command Center", hint: "Multi-org posture, KMS & compliance controls", href: "/enterprise" },
   { group: "Navigate", label: "Vendors", hint: "Vendor attestations portal", href: "/vendors" },
+  { group: "Navigate", label: "Certification", hint: "Verify PQC compliance certificates", href: "/certify" },
   { group: "Navigate", label: "Pricing", hint: "Published tiers — free core, quoted assurance", href: "/pricing" },
   { group: "Navigate", label: "Evidence", hint: "OMB M-26-15 requirements mapped", href: "/evidence" },
   { group: "Learn", label: "Why now", hint: "The quantum threat, honestly explained", href: "/why-now" },
@@ -68,7 +70,7 @@ function CommandPaletteTriggerButton({ onClick }: { onClick?: React.MouseEventHa
       type="button"
       aria-label="Open command palette"
       onClick={onClick}
-      className="hidden items-center gap-2 rounded-full border border-white/20 px-3.5 py-2 text-xs font-medium text-night-ink-soft transition hover:border-white/50 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft md:inline-flex"
+      className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-night-ink-soft transition hover:border-white/40 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft md:inline-flex"
     >
       <svg width="13" height="13" viewBox="0 0 15 15" fill="none" aria-hidden="true">
         <circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" strokeWidth="1.5" />
@@ -199,7 +201,7 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
         </Dialog.Trigger>
       )}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-night/70" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-night/70 backdrop-blur-sm motion-reduce:transition-none" />
         <Dialog.Content
           aria-label="Command palette"
           className="fixed left-1/2 top-[12vh] z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-night-raised shadow-2xl focus-visible:outline-none"

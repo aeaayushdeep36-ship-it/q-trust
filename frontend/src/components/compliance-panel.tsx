@@ -8,7 +8,7 @@ import { StatusPill, type StatusTone } from "@/components/ui/status-pill";
  * Compliance rules table.
  *
  * The status chips previously used a 600-level foreground on a 15% tint of the
- * same hue (`text-green-600` on `bg-green-500/15`), measuring ~2.8:1 against the
+ * same hue (mid-tone raw green on translucent green tint), measuring ~2.8:1 against the
  * 4.5:1 AA minimum — and rendered "compliant" in a different green and "failed"
  * in a different red than the rest of the application used for the same states.
  * Both are addressed by routing every status through `StatusPill`, whose tones
@@ -134,7 +134,7 @@ export default function CompliancePanel({
 
       <Panel className="overflow-hidden">
         {/* Desktop table */}
-        <div className="hidden overflow-x-auto md:block">
+        <div tabIndex={0} role="region" aria-label="Compliance rules table" className="hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 md:block">
           <table className="w-full text-sm">
             <caption className="sr-only">Compliance rules assessment</caption>
             <thead>

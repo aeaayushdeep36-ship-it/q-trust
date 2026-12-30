@@ -54,7 +54,7 @@ export default function EvidencePage() {
       <ScrollProgress />
       <main>
         {/* Hero — the first screen answers what this is (craft floor, rule 6) */}
-        <section className="qtrust-hero relative overflow-hidden border-b border-night-edge" aria-labelledby="evidence-heading">
+        <section className="qtrust-hero relative overflow-hidden border-b border-night-edge bg-night" aria-labelledby="evidence-heading">
           <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <div className="hero-enter max-w-4xl">
@@ -107,9 +107,9 @@ export default function EvidencePage() {
                 </h2>
               </div>
             </Reveal>
-            <div className="mt-14 grid gap-3 lg:grid-cols-3">
+            <div data-reveal-group className="mt-14 grid gap-3 lg:grid-cols-3">
               {REQUIREMENTS.map((item, index) => (
-                <Reveal key={item.requirement} delay={index * 100}>
+                <Reveal key={item.requirement} variant="rise">
                   <article className="group flex min-h-[30rem] flex-col justify-between border-t border-border pt-5">
                     <div>
                       <div className="flex items-center justify-between">
@@ -160,14 +160,14 @@ export default function EvidencePage() {
             </Reveal>
             {/* The hairline grid: the gap filler is the night edge colour, so
                 the seams read as the same rule the borders use. */}
-            <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-night-edge bg-night-edge sm:grid-cols-2 lg:grid-cols-4">
+            <div data-reveal-group className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-night-edge bg-night-edge sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { step: "Scan", copy: "The inspector hashes the CBOM — raw evidence stays private." },
                 { step: "Anchor", copy: "The hash, not the data, is signed EIP-712 and written to Base L2." },
                 { step: "Attest", copy: "Migrations and vendor claims become on-chain records under timelock governance." },
                 { step: "Verify", copy: "Any auditor checks the record at /v — no wallet, no account, no trust in us." },
               ].map((s, i) => (
-                <Reveal key={s.step} delay={i * 80}>
+                <Reveal key={s.step} variant="rise">
                   <div className="h-full bg-night p-5">
                     <div className="font-mono text-label text-quantum-soft">0{i + 1}</div>
                     <h3 className="mt-3 text-lg font-semibold tracking-[-0.03em]">{s.step}</h3>

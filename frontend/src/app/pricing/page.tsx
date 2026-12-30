@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ScrollProgress } from "@/components/scroll-effects.client";
+import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -185,7 +185,7 @@ function TierCard({ tier }: { tier: Tier }) {
   const dark = Boolean(tier.featured);
   return (
     <article
-      className={`flex h-full flex-col border-b border-border p-6 sm:p-8 lg:border-b-0 ${
+      className={`card-lift flex h-full flex-col border-b border-border p-6 sm:p-8 lg:border-b-0 ${
         dark
           ? "border-primary/30 bg-qtrust-50 text-foreground"
           : "bg-canvas-raised/40 text-foreground lg:border-r lg:border-border"
@@ -212,7 +212,7 @@ function TierCard({ tier }: { tier: Tier }) {
       </p>
 
       <div className="mt-8">
-        <div className="text-[clamp(2.1rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.06em]">
+        <div className="text-[clamp(2.1rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.06em] tabular-nums">
           {tier.price}
         </div>
         <div
@@ -248,7 +248,7 @@ function TierCard({ tier }: { tier: Tier }) {
       <div className="mt-auto pt-9">
         <Link
           href={tier.cta.href}
-          className={`group inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+          className={`group inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-semibold transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
             dark
               ? "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary focus-visible:ring-offset-qtrust-50"
               : "bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-foreground focus-visible:ring-offset-canvas"
@@ -256,7 +256,7 @@ function TierCard({ tier }: { tier: Tier }) {
         >
           {tier.cta.label}
           <ArrowRightIcon
-            className="h-4 w-4 transition-transform group-hover:translate-x-1"
+            className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
             aria-hidden="true"
           />
         </Link>
@@ -292,7 +292,7 @@ export default function PricingPage() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_70%_at_30%_0%,black,transparent)]"
           />
-          <div className="relative mx-auto max-w-[88rem] px-5 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:px-12 lg:pt-28">
+          <div className="hero-enter relative mx-auto max-w-[88rem] px-5 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:px-12 lg:pt-28">
             <div className="flex items-center gap-3">
               <span className="h-px w-10 bg-foreground" aria-hidden="true" />
               <Eyebrow>Plans · October 2026</Eyebrow>
@@ -351,7 +351,7 @@ export default function PricingPage() {
         </section>
 
         <section aria-labelledby="tiers-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-          <div>
+          <Reveal variant="rise">
             <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div>
                 <Eyebrow>The schedule</Eyebrow>
@@ -367,19 +367,19 @@ export default function PricingPage() {
                 free tier is not a trial — it is the product, permanently.
               </p>
             </div>
-          </div>
+          </Reveal>
 
-          <div>
-            <div className="grid border-t border-foreground lg:grid-cols-3 lg:border-b">
-              {TIERS.map((tier) => (
-                <TierCard key={tier.name} tier={tier} />
-              ))}
-            </div>
+          <div data-reveal-group className="grid border-t border-foreground lg:grid-cols-3 lg:border-b">
+            {TIERS.map((tier) => (
+              <Reveal key={tier.name} variant="rise" className="h-full">
+                <TierCard tier={tier} />
+              </Reveal>
+            ))}
           </div>
         </section>
 
         <section aria-labelledby="oem-heading" className="mx-auto max-w-[88rem] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24">
-          <div>
+          <Reveal variant="rise">
             <div className="grid gap-8 border-y border-border py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-center lg:gap-16">
               <div>
                 <Eyebrow>OEM + licensing</Eyebrow>
@@ -413,12 +413,12 @@ export default function PricingPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         <section aria-labelledby="free-heading" className="bg-night text-night-ink">
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-            <div>
+            <Reveal variant="rise">
               <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-end lg:gap-20">
                 <div>
                   <Eyebrow dark>The open layer</Eyebrow>
@@ -437,11 +437,11 @@ export default function PricingPage() {
                   and an engagement, never access to the check itself.
                 </p>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="mt-14 grid border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            <div data-reveal-group className="mt-14 grid border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
               {FREE_INCLUDES.map((item, index) => (
-                <div key={item.number} className="h-full">
+                <Reveal key={item.number} variant="rise" className="h-full">
                   <div
                     className={`flex h-full flex-col border-b border-white/15 py-7 sm:px-6 lg:border-b-0 lg:py-8 ${
                       index > 0 ? "lg:border-l lg:border-white/15" : ""
@@ -456,7 +456,7 @@ export default function PricingPage() {
                     <h3 className="mt-8 text-lg font-semibold tracking-[-0.03em]">{item.title}</h3>
                     <p className="mt-3 text-xs leading-6 text-night-ink-soft">{item.copy}</p>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
 
@@ -490,7 +490,7 @@ export default function PricingPage() {
         </section>
 
         <section aria-labelledby="principles-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-          <div>
+          <Reveal variant="rise">
             <div className="flex flex-col justify-between gap-5 border-t border-border pt-6 lg:flex-row lg:items-end">
               <div>
                 <Eyebrow>How we price</Eyebrow>
@@ -506,10 +506,10 @@ export default function PricingPage() {
                 still be legible. These are the three choices that set it.
               </p>
             </div>
-          </div>
-          <div className="mt-12 grid gap-3 sm:grid-cols-3">
-            {PRINCIPLES.map((principle, index) => (
-              <div key={principle.number} className="h-full">
+          </Reveal>
+          <div data-reveal-group className="mt-12 grid gap-3 sm:grid-cols-3">
+            {PRINCIPLES.map((principle) => (
+              <Reveal key={principle.number} variant="rise" className="h-full">
                 <article className="flex h-full min-h-[17rem] flex-col justify-between border-t border-border pt-5">
                   <div>
                     <div className="flex items-center justify-between">
@@ -527,7 +527,7 @@ export default function PricingPage() {
                   </div>
                   <span className="mt-8 block h-px w-full bg-border" aria-hidden="true" />
                 </article>
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -580,7 +580,7 @@ export default function PricingPage() {
         </section>
 
         <section aria-labelledby="closing-heading" className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
-          <div>
+          <Reveal variant="rise">
             <div className="flex flex-col justify-between gap-10 border-t border-foreground pt-7 lg:flex-row lg:items-end">
               <div>
                 <Eyebrow>Start where you are</Eyebrow>
@@ -617,7 +617,7 @@ export default function PricingPage() {
                 </a>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
       </main>
     </div>

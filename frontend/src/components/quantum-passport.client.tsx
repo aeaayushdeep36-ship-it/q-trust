@@ -155,7 +155,7 @@ export function QuantumPassportView() {
               <button
                 type="button"
                 onClick={() => setMode("scan")}
-                className={`rounded-md px-3 py-1 font-medium transition ${
+                className={`rounded-md px-3 py-1 font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-1 ${
                   mode === "scan" ? "bg-qtrust-600 text-white" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -164,7 +164,7 @@ export function QuantumPassportView() {
               <button
                 type="button"
                 onClick={() => setMode("onchain")}
-                className={`rounded-md px-3 py-1 font-medium transition ${
+                className={`rounded-md px-3 py-1 font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-1 ${
                   mode === "onchain" ? "bg-qtrust-600 text-white" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -346,7 +346,7 @@ export function QuantumPassportView() {
                     href={`${explorerBase}/address/${passport.org_did}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
                   >
                     BaseScan DID <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
@@ -415,10 +415,10 @@ export function QuantumPassportView() {
                   <code>{passport.verify_cli_command}</code>
                 </CodeBlock>
                 <div className="flex flex-wrap gap-3 text-xs font-semibold">
-                  <Link href="/pqc-lab" className="inline-flex items-center gap-1 text-qtrust-600 hover:underline">
+                  <Link href="/pqc-lab" className="inline-flex items-center gap-1 text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
                     Test live ML-KEM / ML-DSA / SLH-DSA proofs <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
-                  <Link href="/v" className="inline-flex items-center gap-1 text-foreground hover:underline">
+                  <Link href="/v" className="inline-flex items-center gap-1 text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
                     Verify Asset ID or Tx Hash <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

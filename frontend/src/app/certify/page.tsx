@@ -6,6 +6,7 @@ import {
   type CertificationPolicySummary,
   type PlatformIssuerIdentity,
 } from "@/components/certification-verifier.client";
+import { Reveal } from "@/components/scroll-effects.client";
 import { SectionHeading } from "@/components/ui/panel";
 import { apiGetJson } from "@/lib/api";
 
@@ -76,7 +77,7 @@ export default async function CertifyPage() {
       {/* Page header — the unified app-layer treatment: mono eyebrow, display
           title, muted lede, hairline rule. Same pattern as /scanner and /v. */}
       <header className="border-b border-border bg-canvas">
-        <div className="mx-auto max-w-[86rem] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
+        <div className="hero-enter mx-auto max-w-[86rem] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
           <p className="flex items-center gap-3 font-mono text-micro font-semibold uppercase tracking-[0.28em] text-muted-foreground">
             <span className="h-px w-10 bg-qtrust-600" aria-hidden="true" />
             Q-Trust certification
@@ -105,14 +106,14 @@ export default async function CertifyPage() {
 
       <div className="mx-auto max-w-[86rem] px-5 py-10 sm:px-8 lg:px-12">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
-          <div>
+          <Reveal variant="rise">
             <SectionHeading as="h2" id="verifier-heading" className="mb-3">
               Check a bundle
             </SectionHeading>
             <CertificationVerifier platformIssuer={platformIssuer} />
-          </div>
+          </Reveal>
 
-          <aside className="space-y-8">
+          <aside className="space-y-8 panel-in">
             <section aria-labelledby="what-is-checked">
               <SectionHeading id="what-is-checked">What the checks prove</SectionHeading>
               <ul className="mt-3 space-y-3">
@@ -165,7 +166,7 @@ export default async function CertifyPage() {
                 key — the Python SDK ships that verifier, and the signature does
                 not depend on Q-Trust infrastructure staying online.
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-xl border border-night-edge bg-night p-3 font-mono text-micro leading-5 text-night-ink-soft">
+              <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-xl border border-night-edge bg-night p-3 font-mono text-micro leading-5 text-night-ink-soft">
                 <code>{`from qtrust import verify_bundle_file
 
 result = verify_bundle_file("bundle.json")

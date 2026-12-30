@@ -363,7 +363,7 @@ export function CertificationVerifier({
               type="button"
               onClick={() => void verify()}
               disabled={pending || text.trim().length === 0}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-qtrust-600 px-5 py-3 text-sm font-semibold text-white transition motion-reduce:transition-none hover:bg-qtrust-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
             >
               <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
               {pending ? "Verifying…" : "Verify bundle"}
@@ -414,7 +414,7 @@ export function CertificationVerifier({
               <dl className="grid grid-cols-1 gap-4 text-micro sm:grid-cols-2">
                 <div>
                   <dt className="text-muted-foreground">Bundle ID</dt>
-                  <dd className="mt-1 break-all font-mono text-foreground">
+                  <dd className="mt-1 break-all font-mono tabular-nums text-foreground">
                     {result.bundle_id ?? "—"}
                   </dd>
                 </div>

@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  allowedDevOrigins: ["192.168.*", "10.*", "127.0.0.1", "localhost"],
   // Allow the API to live on a different origin in development.
   experimental: {
     // React 19 / Next 16 may flag missing server actions config — opt in here.

@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useAccount } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useUserRole } from "@/hooks/use-user-role";
-import { GateLoading, WalletGate, useMounted } from "@/components/wallet-gate";
+import { GateLoading, WalletGate, useGateTimeout, useMounted } from "@/components/wallet-gate";
 import { AttestationForm } from "@/components/attestation-form";
 import { OperatorAccessPanel } from "@/components/operator-access";
 import { ShieldCheckIcon, XCircleIcon, ArrowRightIcon } from "@/app/icons";
@@ -27,7 +27,7 @@ import { EmptyState } from "@/components/ui/state";
 function AttestationRow({ att }: { att: VendorAttestationInfo }) {
   const safeHref = sanitizeUri(att.evidence_uri);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-canvas/60">
       <div className="min-w-0">
         <div className="truncate font-mono text-micro text-foreground">{att.attestation_id}</div>
         <div className="mt-1 text-micro text-muted-foreground">
@@ -182,7 +182,7 @@ function VendorsInner() {
           </SectionHeading>
           <Panel className="mt-3 overflow-hidden">
             {attestations.isLoading ? (
-              <div className="animate-pulse space-y-3 p-5" aria-hidden="true">
+              <div className="animate-pulse motion-reduce:animate-none space-y-3 p-5" aria-hidden="true">
                 <div className="h-4 w-2/3 rounded bg-neutral-surface" />
                 <div className="h-4 w-1/2 rounded bg-neutral-surface" />
               </div>
@@ -251,8 +251,10 @@ export default function VendorsPage() {
   const mounted = useMounted();
   const { address, isConnecting, isReconnecting } = useAccount();
   const { isLoading: roleLoading } = useUserRole();
+  const gatePending = !mounted || isConnecting || isReconnecting || roleLoading;
+  const gateTimedOut = useGateTimeout(gatePending, 2500);
 
-  if (!mounted || isConnecting || isReconnecting || roleLoading) {
+  if (gatePending && !gateTimedOut) {
     return (
       <main className="flex-1 bg-canvas text-foreground">
         <GateLoading />

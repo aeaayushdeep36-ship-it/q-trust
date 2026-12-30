@@ -13,7 +13,7 @@
  * badges. No raw palette utilities.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChartBarIcon, CheckBadgeIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
 
 type ViewId = "inventory" | "risk" | "attestation";
@@ -32,14 +32,48 @@ const rows = [
 
 export function ProductPreview() {
   const [active, setActive] = useState<ViewId>("inventory");
+  const tabRefs = useRef<Record<ViewId, HTMLButtonElement | null>>({
+    inventory: null,
+    risk: null,
+    attestation: null,
+  });
   const current = views.find((view) => view.id === active) ?? views[0];
+
+  function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, idx: number) {
+    let nextIdx = -1;
+    if (event.key === "ArrowRight") nextIdx = (idx + 1) % views.length;
+    else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + views.length) % views.length;
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = views.length - 1;
+    if (nextIdx === -1) return;
+    event.preventDefault();
+    const nextId = views[nextIdx].id;
+    setActive(nextId);
+    tabRefs.current[nextId]?.focus();
+  }
 
   return (
     <div data-ui className="relative overflow-hidden rounded-[1.75rem] border border-border bg-canvas-raised shadow-[0_25px_80px_rgba(15,23,42,0.14)]">
       <div className="flex flex-col border-b border-border bg-canvas px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" /><span className="text-xs font-semibold text-muted-foreground">Q-Trust workspace</span><span className="rounded-full bg-muted px-2 py-0.5 text-label font-medium text-muted-foreground">Preview · sample data</span></div>
         <div className="mt-3 flex gap-1 rounded-lg bg-muted p-1 sm:mt-0" role="tablist" aria-label="Product preview views">
-          {views.map((view) => <button key={view.id} type="button" role="tab" aria-selected={active === view.id} onClick={() => setActive(view.id)} className={`rounded-md px-3 py-1.5 text-micro font-semibold transition ${active === view.id ? "bg-canvas-raised text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{view.label}</button>)}
+          {views.map((view, idx) => (
+            <button
+              key={view.id}
+              ref={(el) => { tabRefs.current[view.id] = el; }}
+              id={`preview-tab-${view.id}`}
+              type="button"
+              role="tab"
+              aria-controls={`preview-panel-${view.id}`}
+              aria-selected={active === view.id}
+              tabIndex={active === view.id ? 0 : -1}
+              onClick={() => setActive(view.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`rounded-md px-3 py-1.5 text-micro font-semibold transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 ${active === view.id ? "bg-canvas-raised text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {view.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -51,9 +85,17 @@ export function ProductPreview() {
           <div className="mt-9 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-night text-quantum"><ShieldCheckIcon className="h-5 w-5" aria-hidden="true" /></span><div><div className="text-xs font-semibold text-foreground">One source of truth</div><div className="mt-1 text-micro text-muted-foreground">Updated from your latest scan</div></div></div>
         </div>
 
-        <div className="bg-night p-5 text-night-ink sm:p-7 lg:p-10">
+        <div
+          role="tabpanel"
+          id={`preview-panel-${active}`}
+          aria-labelledby={`preview-tab-${active}`}
+          tabIndex={0}
+          className="bg-night p-5 text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quantum sm:p-7 lg:p-10"
+        >
           <div className="flex items-center justify-between text-label uppercase tracking-[0.2em] text-night-ink-soft"><span>Organization / acme-finance</span><span className="text-quantum">● synced 2m ago</span></div>
-          {active === "inventory" ? <InventoryView /> : active === "risk" ? <RiskView /> : <AttestationView />}
+          <div key={active} className="panel-in">
+            {active === "inventory" ? <InventoryView /> : active === "risk" ? <RiskView /> : <AttestationView />}
+          </div>
         </div>
       </div>
     </div>
@@ -61,11 +103,11 @@ export function ProductPreview() {
 }
 
 function InventoryView() {
-  return <div className="mt-8"><div className="grid grid-cols-3 gap-2 sm:gap-3">{[{ label: "Assets", value: "284" }, { label: "At risk", value: "39" }, { label: "PQC ready", value: "68%" }].map((item) => <div key={item.label} className="rounded-xl border border-night-edge bg-night-raised p-3 sm:p-4"><div className="text-label text-night-ink-soft">{item.label}</div><div className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{item.value}</div></div>)}</div><div className="mt-8 space-y-3">{rows.map((row) => <div key={row.name} className="flex items-center gap-3 border-b border-night-edge pb-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-night-raised"><CpuChipIcon className="h-4 w-4 text-quantum" aria-hidden="true" /></div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-night-ink">{row.name}</div><div className="mt-1 text-label text-night-ink-soft">{row.algo}</div></div><span className={`rounded-full px-2 py-1 text-label font-semibold ${row.tone}`}>{row.status}</span></div>)}</div></div>;
+  return <div className="mt-8"><div className="grid grid-cols-3 gap-2 sm:gap-3">{[{ label: "Assets", value: "284" }, { label: "At risk", value: "39" }, { label: "PQC ready", value: "68%" }].map((item) => <div key={item.label} className="rounded-xl border border-night-edge bg-night-raised p-3 sm:p-4"><div className="text-label text-night-ink-soft">{item.label}</div><div className="mt-2 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{item.value}</div></div>)}</div><div className="mt-8 space-y-3">{rows.map((row) => <div key={row.name} className="flex items-center gap-3 border-b border-night-edge pb-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-night-raised"><CpuChipIcon className="h-4 w-4 text-quantum" aria-hidden="true" /></div><div className="min-w-0 flex-1"><div className="truncate text-xs font-medium text-night-ink">{row.name}</div><div className="mt-1 text-label text-night-ink-soft">{row.algo}</div></div><span className={`rounded-full px-2 py-1 text-label font-semibold ${row.tone}`}>{row.status}</span></div>)}</div></div>;
 }
 
 function RiskView() {
-  return <div className="mt-8"><div className="flex items-end justify-between"><div><div className="text-5xl font-semibold tracking-[-0.06em] text-night-ink">39</div><div className="mt-1 text-xs text-night-ink-soft">assets need attention</div></div><div className="text-right"><div className="text-sm font-semibold text-night-ink-soft">High exposure</div><div className="mt-1 text-label text-night-ink-soft">risk model v3.2</div></div></div><div className="mt-8 h-3 overflow-hidden rounded-full bg-night-raised"><div className="h-full w-[68%] rounded-full bg-gradient-to-r from-quantum-soft to-quantum" /></div><div className="mt-3 flex justify-between text-label text-night-ink-soft"><span>Legacy crypto</span><span>Migration ready</span></div><div className="mt-8 grid grid-cols-3 gap-3">{[{ label: "Critical", value: "08" }, { label: "High", value: "17" }, { label: "Medium", value: "14" }].map((item) => <div key={item.label} className="border-l border-night-edge pl-3"><div className="text-2xl font-semibold text-night-ink">{item.value}</div><div className="mt-1 text-label text-night-ink-soft">{item.label}</div></div>)}</div></div>;
+  return <div className="mt-8"><div className="flex items-end justify-between"><div><div className="text-5xl font-semibold tracking-[-0.06em] tabular-nums text-night-ink">39</div><div className="mt-1 text-xs text-night-ink-soft">assets need attention</div></div><div className="text-right"><div className="text-sm font-semibold text-night-ink-soft">High exposure</div><div className="mt-1 text-label text-night-ink-soft">risk model v3.2</div></div></div><div className="mt-8 h-3 overflow-hidden rounded-full bg-night-raised"><div className="grow-in-x h-full w-full origin-left rounded-full bg-gradient-to-r from-quantum-soft to-quantum" style={{ transform: "scaleX(0.68)" }} /></div><div className="mt-3 flex justify-between text-label text-night-ink-soft"><span>Legacy crypto</span><span>Migration ready</span></div><div className="mt-8 grid grid-cols-3 gap-3">{[{ label: "Critical", value: "08" }, { label: "High", value: "17" }, { label: "Medium", value: "14" }].map((item) => <div key={item.label} className="border-l border-night-edge pl-3"><div className="text-2xl font-semibold tabular-nums text-night-ink">{item.value}</div><div className="mt-1 text-label text-night-ink-soft">{item.label}</div></div>)}</div></div>;
 }
 
 function AttestationView() {

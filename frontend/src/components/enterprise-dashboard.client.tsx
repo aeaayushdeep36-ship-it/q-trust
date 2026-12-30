@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OperatorAccessInline } from "@/components/operator-access";
+import { CountUp } from "@/components/ui/count-up.client";
 import { apiPostJson, OperatorKeyRequiredError } from "@/lib/api";
 
 type EnterpriseRole =
@@ -298,6 +299,67 @@ const ALL_ROLES: Array<{ value: EnterpriseRole; label: string }> = [
   { value: "viewer", label: "Read-Only Viewer" },
 ];
 
+const WORKSPACE_TABS: Array<[ActiveTab, string]> = [
+  ["overview", "Executive Control Center"],
+  ["assets", "Projects & CBOM Inventory"],
+  ["simulator", "What-If Simulator"],
+  ["ai-assist", "Migration Patch Assist"],
+  ["team", "Team, RBAC & API Keys"],
+  ["kms", "KMS & Security"],
+  ["audit", "Audit Trail"],
+  ["billing", "Subscription & Quotas"],
+];
+
+function InlineConfirmAction({
+  isConfirming,
+  disabled,
+  triggerLabel,
+  confirmLabel,
+  triggerClassName,
+  onArm,
+  onConfirm,
+  onCancel,
+}: {
+  isConfirming: boolean;
+  disabled?: boolean;
+  triggerLabel: string;
+  confirmLabel: string;
+  triggerClassName: string;
+  onArm: () => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!isConfirming) {
+    return (
+      <button type="button" disabled={disabled} onClick={onArm} className={triggerClassName}>
+        {triggerLabel}
+      </button>
+    );
+  }
+  return (
+    <div className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          onCancel();
+          onConfirm();
+        }}
+        className="rounded-full border border-night-danger/50 bg-night-danger/15 px-2.5 py-1 text-xs font-semibold text-night-danger hover:bg-night-danger/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-danger disabled:opacity-50"
+      >
+        {confirmLabel}
+      </button>
+      <button
+        type="button"
+        onClick={onCancel}
+        className="rounded-full border border-night-edge bg-night-raised px-2 py-1 text-xs text-night-ink-soft hover:bg-night-edge focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum"
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
+
 function triggerJsonDownload(filename: string, payload: unknown) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -327,6 +389,44 @@ export function EnterpriseDashboard() {
 
   // Workspace state
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
+  const [confirmingKey, setConfirmingKey] = useState<string | null>(null);
+  const tabRefs = useRef<Record<ActiveTab, HTMLButtonElement | null>>({
+    overview: null,
+    assets: null,
+    simulator: null,
+    "ai-assist": null,
+    team: null,
+    kms: null,
+    audit: null,
+    billing: null,
+  });
+
+  useEffect(() => {
+    if (!confirmingKey) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setConfirmingKey(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmingKey]);
+
+  const handleTabKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+      let nextIndex = -1;
+      if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % WORKSPACE_TABS.length;
+      else if (event.key === "ArrowLeft")
+        nextIndex = (currentIndex - 1 + WORKSPACE_TABS.length) % WORKSPACE_TABS.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = WORKSPACE_TABS.length - 1;
+      if (nextIndex === -1) return;
+      event.preventDefault();
+      const [nextId] = WORKSPACE_TABS[nextIndex];
+      setActiveTab(nextId);
+      setConfirmingKey(null);
+      tabRefs.current[nextId]?.focus();
+    },
+    [],
+  );
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [assets, setAssets] = useState<CryptoAsset[]>([]);
@@ -1010,7 +1110,7 @@ export function EnterpriseDashboard() {
                     className="mt-1 w-full rounded-lg border border-night-edge bg-night-raised px-3 py-2 text-sm text-white"
                   />
                 </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
                   <div>
                     <label htmlFor="ent-owner-name" className="block text-xs font-medium text-night-ink-soft">
                       Owner Full Name
@@ -1020,10 +1120,10 @@ export function EnterpriseDashboard() {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       required
-                      className="mt-1 w-full rounded-lg border border-night-edge bg-night-raised px-3 py-2 text-sm text-white"
+                      className="mt-1 w-full rounded-lg border border-night-edge bg-night-raised px-3 py-2 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum"
                     />
                   </div>
-                  <p className="mt-1 text-xs text-night-ink-soft">
+                  <p className="pb-1 text-xs leading-5 text-night-ink-soft">
                     New workspaces start on the Developer Free tier. Paid tiers activate only after a verified billing checkout and payment webhook.
                   </p>
                 </div>
@@ -1144,25 +1244,24 @@ export function EnterpriseDashboard() {
 
       {/* Navigation Tabs */}
       <div role="tablist" aria-label="Enterprise workspace sections" className="mt-6 flex flex-wrap gap-2 border-b border-night-edge pb-3">
-        {(
-          [
-            ["overview", "Executive Control Center"],
-            ["assets", "Projects & CBOM Inventory"],
-            ["simulator", "What-If Simulator"],
-            ["ai-assist", "Migration Patch Assist"],
-            ["team", "Team, RBAC & API Keys"],
-            ["kms", "KMS & Security"],
-            ["audit", "Audit Trail"],
-            ["billing", "Subscription & Quotas"],
-          ] as Array<[ActiveTab, string]>
-        ).map(([id, label]) => (
+        {WORKSPACE_TABS.map(([id, label], index) => (
           <button
             key={id}
+            ref={(el) => {
+              tabRefs.current[id] = el;
+            }}
+            id={`ent-tab-${id}`}
             type="button"
             role="tab"
+            aria-controls={`ent-panel-${id}`}
             aria-selected={activeTab === id}
-            onClick={() => setActiveTab(id)}
-            className={`rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+            tabIndex={activeTab === id ? 0 : -1}
+            onClick={() => {
+              setActiveTab(id);
+              setConfirmingKey(null);
+            }}
+            onKeyDown={(e) => handleTabKeyDown(e, index)}
+            className={`rounded-lg px-3.5 py-2 text-xs font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum ${
               activeTab === id
                 ? "bg-quantum text-night font-semibold"
                 : "bg-night-raised text-night-ink-soft hover:bg-night-edge"
@@ -1175,49 +1274,51 @@ export function EnterpriseDashboard() {
 
       {/* TAB 1: Executive Control Center */}
       {activeTab === "overview" && (
-        <div className="mt-6 space-y-6">
+        <div role="tabpanel" id="ent-panel-overview" aria-labelledby="ent-tab-overview" tabIndex={0} className="panel-in mt-6 space-y-6 focus-visible:outline-none">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
               <p className="text-xs uppercase text-night-ink-soft">PQC Readiness Score</p>
-              <p className="mt-2 text-3xl font-bold text-quantum">
-                {scorecard?.scorecard.status === "no_data"
-                  ? "No data"
-                  : scorecard
-                    ? `${scorecard.scorecard.readinessScore}/100`
-                    : "—"}
+              <p className="mt-2 text-3xl font-bold tabular-nums text-quantum">
+                {scorecard?.scorecard.status === "no_data" ? (
+                  "No data"
+                ) : scorecard ? (
+                  <CountUp to={scorecard.scorecard.readinessScore} suffix="/100" />
+                ) : (
+                  "—"
+                )}
               </p>
               <p className="mt-1 text-xs text-night-ink-soft">
                 Grade: <strong>{scorecard?.scorecard.grade ?? "N/A"}</strong>
               </p>
             </div>
-            <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
               <p className="text-xs uppercase text-night-ink-soft">Migration Progress</p>
-              <p className="mt-2 text-3xl font-bold text-night-success">
-                {scorecard ? `${scorecard.migrationProgressPct}%` : "0%"}
+              <p className="mt-2 text-3xl font-bold tabular-nums text-night-success">
+                <CountUp to={scorecard?.migrationProgressPct ?? 0} suffix="%" />
               </p>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-edge">
                 <div
-                  className="h-full bg-night-success-soft"
-                  style={{ width: `${scorecard?.migrationProgressPct ?? 0}%` }}
+                  className="grow-in-x h-full w-full origin-left bg-night-success-soft"
+                  style={{ transform: `scaleX(${Math.max(0, Math.min(1, (scorecard?.migrationProgressPct ?? 0) / 100))})` }}
                 />
               </div>
             </div>
-            <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
               <p className="text-xs uppercase text-night-ink-soft">HNDL Exposure Index</p>
-              <p className="mt-2 text-3xl font-bold text-night-warning">
-                {scorecard ? scorecard.scorecard.hndlExposureIndex : 0}
+              <p className="mt-2 text-3xl font-bold tabular-nums text-night-warning">
+                <CountUp to={scorecard ? scorecard.scorecard.hndlExposureIndex : 0} />
               </p>
-              <p className="mt-1 text-xs text-night-ink-soft">
+              <p className="mt-1 text-xs tabular-nums text-night-ink-soft">
                 {scorecard?.scorecard.quantumVulnerableAssets ?? 0} quantum-vulnerable ·{" "}
                 {scorecard?.scorecard.brokenClassicalAssets ?? 0} broken classical
               </p>
             </div>
-            <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
               <p className="text-xs uppercase text-night-ink-soft">Estimated Effort</p>
-              <p className="mt-2 text-3xl font-bold text-white">
-                {scorecard ? `${scorecard.scorecard.estimatedTotalEffortDays}d` : "0d"}
+              <p className="mt-2 text-3xl font-bold tabular-nums text-white">
+                <CountUp to={scorecard ? scorecard.scorecard.estimatedTotalEffortDays : 0} suffix="d" />
               </p>
-              <p className="mt-1 text-xs text-night-ink-soft">
+              <p className="mt-1 text-xs tabular-nums text-night-ink-soft">
                 Across {scorecard?.scorecard.totalAssets ?? 0} tracked crypto assets
               </p>
             </div>
@@ -1231,7 +1332,7 @@ export function EnterpriseDashboard() {
 
           {scorecard && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+              <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-white">Compliance Framework Mapping</h2>
                   <span className="text-[11px] text-night-ink-soft">Heuristic gap analysis</span>
@@ -1266,7 +1367,7 @@ export function EnterpriseDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+              <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                 <h2 className="text-base font-semibold text-white">Migration Risk Waves</h2>
                 <div className="mt-4 space-y-3 text-sm">
                   <div className="rounded-lg border border-night-danger/30 bg-night-danger-surface/20 p-3">
@@ -1302,11 +1403,11 @@ export function EnterpriseDashboard() {
 
       {/* TAB 2: Projects & CBOM Inventory */}
       {activeTab === "assets" && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div role="tabpanel" id="ent-panel-assets" aria-labelledby="ent-tab-assets" tabIndex={0} className="mt-6 grid grid-cols-1 gap-6 focus-visible:outline-none lg:grid-cols-3">
           <div className="space-y-6">
             <form
               onSubmit={handleCreateProject}
-              className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-3"
+              className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-3"
             >
               <h2 className="text-sm font-semibold text-white">Create Project</h2>
               <input
@@ -1327,7 +1428,7 @@ export function EnterpriseDashboard() {
 
             <form
               onSubmit={handleAddAsset}
-              className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-3"
+              className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-3"
             >
               <h2 className="text-sm font-semibold text-white">Register Cryptographic Asset</h2>
               <input
@@ -1386,7 +1487,7 @@ export function EnterpriseDashboard() {
             </form>
           </div>
 
-          <div className="lg:col-span-2 rounded-xl border border-night-edge bg-night/80 p-5">
+          <div className="lg:col-span-2 rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-base font-semibold text-white">
                 Tracked Cryptographic Assets ({filteredAssets.length}/{assets.length})
@@ -1484,14 +1585,16 @@ export function EnterpriseDashboard() {
                           </select>
                         </td>
                         <td className="py-3">
-                          <button
-                            type="button"
+                          <InlineConfirmAction
+                            isConfirming={confirmingKey === `asset:${a.id}`}
                             disabled={busy}
-                            onClick={() => void handleDeleteAsset(a.id, a.name)}
-                            className="rounded border border-night-danger/40 px-2 py-1 text-xs text-night-danger hover:bg-night-danger/10 disabled:opacity-50"
-                          >
-                            Delete
-                          </button>
+                            triggerLabel="Delete"
+                            confirmLabel="Confirm Delete?"
+                            triggerClassName="rounded border border-night-danger/40 px-2 py-1 text-xs text-night-danger hover:bg-night-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-danger disabled:opacity-50"
+                            onArm={() => setConfirmingKey(`asset:${a.id}`)}
+                            onConfirm={() => void handleDeleteAsset(a.id, a.name)}
+                            onCancel={() => setConfirmingKey(null)}
+                          />
                         </td>
                       </tr>
                     ))}
@@ -1505,10 +1608,10 @@ export function EnterpriseDashboard() {
 
       {/* TAB 3: Deterministic Migration What-If Simulator */}
       {activeTab === "simulator" && (
-        <div className="mt-6 space-y-6">
+        <div role="tabpanel" id="ent-panel-simulator" aria-labelledby="ent-tab-simulator" tabIndex={0} className="mt-6 space-y-6 focus-visible:outline-none">
           <form
             onSubmit={handleRunSimulation}
-            className="rounded-xl border border-night-edge bg-night/80 p-5"
+            className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1577,7 +1680,7 @@ export function EnterpriseDashboard() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <p className="text-xs uppercase text-night-ink-soft">Readiness Score</p>
                   <p className="mt-2 text-2xl font-bold text-white">
                     {simResult.baseline.readinessScore} →{" "}
@@ -1588,7 +1691,7 @@ export function EnterpriseDashboard() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <p className="text-xs uppercase text-night-ink-soft">HNDL Exposure Index</p>
                   <p className="mt-2 text-2xl font-bold text-white">
                     {simResult.baseline.hndlExposureIndex} →{" "}
@@ -1599,7 +1702,7 @@ export function EnterpriseDashboard() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <p className="text-xs uppercase text-night-ink-soft">Estimated Effort</p>
                   <p className="mt-2 text-2xl font-bold text-white">
                     {simResult.delta.estimatedEffortDays}d
@@ -1609,7 +1712,7 @@ export function EnterpriseDashboard() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <p className="text-xs uppercase text-night-ink-soft">Operational Overhead</p>
                   <p className="mt-2 text-xl font-bold text-white">
                     +{simResult.operationalImpact.handshakeOverheadBytes} B KEM
@@ -1622,7 +1725,7 @@ export function EnterpriseDashboard() {
               </div>
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <h3 className="text-sm font-semibold text-white">Rollback Strategy & Prerequisites</h3>
                   <p className="mt-2 text-xs text-night-ink-soft">
                     {simResult.operationalImpact.rollbackStrategy}
@@ -1634,7 +1737,7 @@ export function EnterpriseDashboard() {
                   </ul>
                 </div>
 
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <h3 className="text-sm font-semibold text-white">Transparent Model Assumptions</h3>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5 text-xs text-night-ink-soft">
                     {simResult.assumptions.map((a, idx) => (
@@ -1645,7 +1748,7 @@ export function EnterpriseDashboard() {
               </div>
 
               {simResult.assetTransitions.length > 0 && (
-                <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+                <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
                   <h3 className="text-sm font-semibold text-white">Projected Asset Transitions</h3>
                   <div className="mt-3 overflow-x-auto" tabIndex={0}>
                     <table className="w-full text-left text-xs">
@@ -1685,10 +1788,10 @@ export function EnterpriseDashboard() {
 
       {/* TAB 4: Migration Patch Assist (Honest Engine Provenance) */}
       {activeTab === "ai-assist" && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div role="tabpanel" id="ent-panel-ai-assist" aria-labelledby="ent-tab-ai-assist" tabIndex={0} className="mt-6 grid grid-cols-1 gap-6 focus-visible:outline-none lg:grid-cols-2">
           <form
             onSubmit={handleRunAiAssist}
-            className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-4"
+            className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1728,12 +1831,13 @@ export function EnterpriseDashboard() {
             {aiOperatorEndpoint ? (
               <OperatorAccessInline
                 endpoint={aiOperatorEndpoint}
+                surface="dark"
                 onSaved={() => void runAiAssist()}
               />
             ) : null}
           </form>
 
-          <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+          <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
             <h2 className="text-base font-semibold text-white">Recommended PQC Refactor</h2>
             {!aiResult ? (
               <p className="mt-4 text-sm text-night-ink-soft">
@@ -1775,7 +1879,7 @@ export function EnterpriseDashboard() {
 
       {/* TAB 5: Team, RBAC & Scoped API Keys */}
       {activeTab === "team" && (
-        <div className="mt-6 space-y-6">
+        <div role="tabpanel" id="ent-panel-team" aria-labelledby="ent-tab-team" tabIndex={0} className="mt-6 space-y-6 focus-visible:outline-none">
           {teamAccessDenied ? (
             <div className="rounded-xl border border-night-edge bg-night/80 p-6 text-sm text-night-ink-soft">
               Member management and tenant API keys require the <strong>Owner</strong> or{" "}
@@ -1784,7 +1888,7 @@ export function EnterpriseDashboard() {
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* Members & RBAC */}
-              <div className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-4">
+              <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-4">
                 <h2 className="text-base font-semibold text-white">
                   Organization Members & RBAC ({members.length})
                 </h2>
@@ -1875,14 +1979,16 @@ export function EnterpriseDashboard() {
                             </select>
                           </td>
                           <td className="py-2.5">
-                            <button
-                              type="button"
+                            <InlineConfirmAction
+                              isConfirming={confirmingKey === `member:${m.membershipId}`}
                               disabled={busy || m.userId === user.id}
-                              onClick={() => void handleRemoveMember(m.membershipId, m.email)}
-                              className="rounded border border-night-danger/40 px-2 py-1 text-xs text-night-danger hover:bg-night-danger/10 disabled:opacity-40"
-                            >
-                              Revoke
-                            </button>
+                              triggerLabel="Revoke"
+                              confirmLabel="Confirm Revoke?"
+                              triggerClassName="rounded border border-night-danger/40 px-2 py-1 text-xs text-night-danger hover:bg-night-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-danger disabled:opacity-40"
+                              onArm={() => setConfirmingKey(`member:${m.membershipId}`)}
+                              onConfirm={() => void handleRemoveMember(m.membershipId, m.email)}
+                              onCancel={() => setConfirmingKey(null)}
+                            />
                           </td>
                         </tr>
                       ))}
@@ -1892,7 +1998,7 @@ export function EnterpriseDashboard() {
               </div>
 
               {/* Scoped Tenant API Keys */}
-              <div className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-4">
+              <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-4">
                 <h2 className="text-base font-semibold text-white">
                   Scoped Tenant API Keys ({apiKeys.length})
                 </h2>
@@ -1944,14 +2050,16 @@ export function EnterpriseDashboard() {
                             Revoked
                           </span>
                         ) : (
-                          <button
-                            type="button"
+                          <InlineConfirmAction
+                            isConfirming={confirmingKey === `apikey:${k.id}`}
                             disabled={busy}
-                            onClick={() => void handleRevokeApiKey(k.id)}
-                            className="rounded border border-night-danger/40 px-2.5 py-1 text-night-danger hover:bg-night-danger/10"
-                          >
-                            Revoke
-                          </button>
+                            triggerLabel="Revoke"
+                            confirmLabel="Confirm Revoke?"
+                            triggerClassName="rounded border border-night-danger/40 px-2.5 py-1 text-night-danger hover:bg-night-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night-danger disabled:opacity-50"
+                            onArm={() => setConfirmingKey(`apikey:${k.id}`)}
+                            onConfirm={() => void handleRevokeApiKey(k.id)}
+                            onCancel={() => setConfirmingKey(null)}
+                          />
                         )}
                       </div>
                     ))
@@ -1965,8 +2073,8 @@ export function EnterpriseDashboard() {
 
       {/* TAB 6: KMS & Security Monitoring */}
       {activeTab === "kms" && (
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-4">
+        <div role="tabpanel" id="ent-panel-kms" aria-labelledby="ent-tab-kms" tabIndex={0} className="mt-6 grid grid-cols-1 gap-6 focus-visible:outline-none lg:grid-cols-2">
+          <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-semibold text-white">
@@ -1977,14 +2085,16 @@ export function EnterpriseDashboard() {
                 </p>
               </div>
               {user.role === "owner" && (
-                <button
-                  type="button"
+                <InlineConfirmAction
+                  isConfirming={confirmingKey === "kms:rotate"}
                   disabled={busy}
-                  onClick={() => void handleKmsRotate()}
-                  className="rounded-lg border border-quantum/40 bg-quantum/10 px-3 py-1.5 text-xs font-semibold text-quantum-soft hover:bg-quantum/20 disabled:opacity-50"
-                >
-                  Rotate Key
-                </button>
+                  triggerLabel="Rotate Key"
+                  confirmLabel="Confirm Rotate?"
+                  triggerClassName="rounded-lg border border-quantum/40 bg-quantum/10 px-3 py-1.5 text-xs font-semibold text-quantum-soft hover:bg-quantum/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
+                  onArm={() => setConfirmingKey("kms:rotate")}
+                  onConfirm={() => void handleKmsRotate()}
+                  onCancel={() => setConfirmingKey(null)}
+                />
               )}
             </div>
 
@@ -2057,7 +2167,7 @@ export function EnterpriseDashboard() {
             )}
           </div>
 
-          <div className="rounded-xl border border-night-edge bg-night/80 p-5 space-y-4">
+          <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 space-y-4">
             <h2 className="text-base font-semibold text-white">Tenant Security Monitoring</h2>
             {!monitoring ? (
               <p className="text-xs text-night-ink-soft">
@@ -2103,7 +2213,7 @@ export function EnterpriseDashboard() {
 
       {/* TAB 7: Tamper-Evident Audit Trail */}
       {activeTab === "audit" && (
-        <div className="mt-6 rounded-xl border border-night-edge bg-night/80 p-5">
+        <div role="tabpanel" id="ent-panel-audit" aria-labelledby="ent-tab-audit" tabIndex={0} className="mt-6 rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30 focus-visible:outline-none">
           {auditAccessDenied ? (
             <p className="text-sm text-night-ink-soft">
               Audit trail access requires the Analyst, Auditor, Security Engineer, Administrator, or Owner role.
@@ -2158,7 +2268,7 @@ export function EnterpriseDashboard() {
 
       {/* TAB 8: Subscription & Quotas */}
       {activeTab === "billing" && billing && (
-        <div className="mt-6 space-y-6">
+        <div role="tabpanel" id="ent-panel-billing" aria-labelledby="ent-tab-billing" tabIndex={0} className="mt-6 space-y-6 focus-visible:outline-none">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {(["free", "pro", "enterprise"] as const).map((tier) => {
               const entry = billing.catalog?.[tier];
@@ -2204,7 +2314,7 @@ export function EnterpriseDashboard() {
             })}
           </div>
 
-          <div className="rounded-xl border border-night-edge bg-night/80 p-5">
+          <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm transition-colors motion-reduce:transition-none hover:border-quantum/30">
             <h2 className="text-base font-semibold text-white">Monthly Quota Utilization</h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {Object.entries(billing.usage).map(([metric, stats]) => (

@@ -89,7 +89,7 @@
   --ease-brand-in: cubic-bezier(0.7, 0, 0.84, 0);
 
   /* Application surface (light). Named once so route files stop hardcoding
-     `bg-slate-50` and the light layer can be retuned in a single place. */
+     raw light neutral backgrounds and the light layer can be retuned in a single place. */
   --color-canvas: #f6f7f5;
   --color-canvas-raised: #ffffff;
 
@@ -97,7 +97,7 @@
      slate-950/900 with white-alpha hairlines before this existed — the same
      unnamed-palette drift the light layer cured with --color-canvas, on the
      other side of the theme. One dark canvas, named once:
-       night           the single dark canvas (was bg-slate-950 everywhere)
+       night           the single dark canvas (replaces raw dark neutral backgrounds)
        night-raised    cards/sheets lifted off the canvas
        night-edge      hairline separators on dark (decorative, carries no text)
        night-ink       primary text on dark (#e2e8f0 on #020617 = 16.4:1)
@@ -305,8 +305,16 @@ html, body {
   transform-origin: left;
 }
 
+.qtrust-hero {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 20% 18%, color-mix(in srgb, var(--color-quantum-dim) 28%, transparent), transparent 68%),
+    radial-gradient(ellipse 64% 56% at 82% 28%, color-mix(in srgb, var(--color-qtrust-700) 24%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 45% at 52% 100%, color-mix(in srgb, var(--color-quantum) 10%, transparent), transparent 72%);
+}
+
 .hero-grid {
-  background-image: linear-gradient(rgba(255,255,255,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
   background-size: 52px 52px;
   mask-image: radial-gradient(ellipse 85% 80% at 50% 25%, black 35%, transparent 85%);
 }
@@ -340,9 +348,9 @@ html, body {
    reveals never hide: content renders fully visible, in DOM order. */
 html.js .reveal {
   opacity: 0;
-  transform: translateY(28px) scale(0.985);
-  filter: blur(4px);
-  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), transform 800ms cubic-bezier(0.16, 1, 0.3, 1), filter 800ms ease;
+  transform: translateY(18px) scale(0.99);
+  filter: blur(3px);
+  transition: opacity 620ms var(--ease-brand), transform 620ms var(--ease-brand), filter 620ms ease;
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -350,15 +358,15 @@ html.js .reveal {
    .reveal-visible rule in source order — equal specificity, later wins — so
    "visible" always beats the variant's hidden state. */
 html.js .reveal-rise {
-  transform: translateY(28px);
+  transform: translateY(18px);
   filter: none;
 }
 html.js .reveal-scale {
-  transform: scale(0.94);
+  transform: scale(0.96);
   filter: none;
 }
 html.js .reveal-slide-left {
-  transform: translateX(36px);
+  transform: translateX(26px);
   filter: none;
 }
 
@@ -367,6 +375,38 @@ html.js .reveal-visible {
   opacity: 1;
   transform: none;
   filter: none;
+}
+
+/* Reusable smooth panel/tab swap entrance (compositor-only). */
+.panel-in {
+  animation: panel-in 300ms var(--ease-brand) both;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Subtle opt-in card hover lift gated to fine pointers. */
+.card-lift {
+  transition: transform 220ms var(--ease-brand), border-color 220ms var(--ease-brand), box-shadow 220ms var(--ease-brand);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Word-by-word heading clip reveal (ui/word-reveal.client.tsx). */
+html.js .word-reveal .word-reveal-word {
+  opacity: 0;
+  transform: translateY(105%);
+  transition: opacity 540ms var(--ease-brand), transform 540ms var(--ease-brand);
+}
+.word-reveal.word-reveal-in .word-reveal-word,
+html.js .word-reveal.word-reveal-in .word-reveal-word {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* tx-status state swaps: 200ms fade/translate bridge (retriggered via React key).
@@ -636,13 +676,15 @@ html.js .reveal-visible {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero-enter, .signal-track, .hero-orb-two { animation: none; }
+  .hero-enter, .signal-track, .hero-orb-two, .panel-in { animation: none; }
+  .card-lift { transition: none; }
   /* Must out-rank `html.js .reveal(-rise|-scale|-slide-left)`, or reduced-motion
      users would keep hidden elements until the observer fires. */
   html.js .reveal,
   html.js .reveal-rise,
   html.js .reveal-scale,
-  html.js .reveal-slide-left {
+  html.js .reveal-slide-left,
+  html.js .word-reveal .word-reveal-word {
     opacity: 1;
     transform: none;
     filter: none;

@@ -35,7 +35,7 @@ export default function ScannerPage() {
       {/* one product rather than a bolted-on form.                         */}
       {/* ---------------------------------------------------------------- */}
       <header className="border-b border-border bg-canvas">
-        <div className="mx-auto max-w-[86rem] px-5 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
+        <div className="hero-enter mx-auto max-w-[86rem] px-5 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="flex items-center gap-3 font-mono text-micro font-semibold uppercase tracking-[0.28em] text-muted-foreground">
               <span className="h-px w-10 bg-qtrust-600" aria-hidden="true" />

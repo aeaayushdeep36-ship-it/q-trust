@@ -57,13 +57,12 @@ export function BadgeEmbed({
     }
   }
 
-  // Raw palette classes below are deliberate: this surface mirrors the
-  // self-contained SVG-style markup a third party embeds — token-driven theming
-  // would diverge from what actually renders off-site.
+  // Preview surface uses the night/quantum tokens so the badge mirrors its
+  // off-site dark embed contrast while staying on the design system.
   return (
-    <section className="mt-6 rounded-xl border border-border bg-white p-6 shadow-sm">
+    <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold text-slate-800">Share this proof</h2>
+        <h2 className="text-lg font-semibold text-foreground">Share this proof</h2>
         <p className="text-sm text-muted-foreground">
           Embed a live badge that reflects this attestation&rsquo;s current on-chain status — it
           updates itself, no re-paste required.
@@ -71,7 +70,7 @@ export function BadgeEmbed({
       </div>
 
       {/* Live preview */}
-      <div className="mt-5 flex items-center justify-center rounded-lg bg-slate-950 p-5">
+      <div className="mt-5 flex items-center justify-center rounded-lg bg-night p-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={badgePath}
@@ -86,7 +85,7 @@ export function BadgeEmbed({
       <div
         role="group"
         aria-label="Embed format"
-        className="mt-5 inline-flex rounded-full border border-border bg-slate-50 p-1"
+        className="mt-5 inline-flex rounded-full border border-border bg-neutral-surface p-1"
       >
         {(["markdown", "html"] as const).map((f) => {
           const active = format === f;
@@ -96,9 +95,9 @@ export function BadgeEmbed({
               type="button"
               aria-pressed={active}
               onClick={() => setFormat(f)}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 ${
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 ${
                 active
-                  ? "bg-slate-950 text-white"
+                  ? "bg-night text-night-ink"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -112,7 +111,7 @@ export function BadgeEmbed({
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
         <CodeBlock
           label="Embed snippet"
-          className="flex-1 overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs leading-6 text-slate-100"
+          className="flex-1 overflow-x-auto rounded-lg bg-night-raised p-4 font-mono text-xs leading-6 text-night-ink"
         >
           <code>{snippet}</code>
         </CodeBlock>
@@ -120,7 +119,7 @@ export function BadgeEmbed({
           type="button"
           onClick={copy}
           aria-label={copied ? "Copied to clipboard" : "Copy embed snippet"}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 sm:w-32"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-quantum-soft px-4 py-2.5 text-sm font-semibold text-night transition motion-reduce:transition-none hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 sm:w-32"
         >
           {copied ? (
             <>

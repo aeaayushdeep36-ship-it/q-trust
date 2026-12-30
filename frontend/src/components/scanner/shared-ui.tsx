@@ -59,7 +59,7 @@ export function Panel({
 
 export function Spinner() {
   return (
-    <svg className="h-4 w-4 animate-spin text-current" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <svg className="h-4 w-4 animate-spin motion-reduce:animate-none text-current" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path
         className="opacity-75"

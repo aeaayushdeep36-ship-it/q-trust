@@ -149,12 +149,12 @@ export default function AnomalyPanel() {
             <StatusPill tone={result.is_anomalous ? "danger" : "success"}>
               {result.is_anomalous ? "ANOMALY DETECTED" : "Normal"}
             </StatusPill>
-            <span className="font-mono text-micro text-muted-foreground">
+            <span className="font-mono text-micro tabular-nums text-muted-foreground">
               score {result.anomaly_score.toFixed(3)} / thr{" "}
               {result.threshold.toFixed(3)}
             </span>
           </div>
-          <p className="mt-2 text-micro text-muted-foreground">
+          <p className="mt-2 text-micro tabular-nums text-muted-foreground">
             {result.asset_count} assets · evidence{" "}
             <span className="font-mono">{result.evidence_hash.slice(0, 14)}…</span>
           </p>
@@ -165,7 +165,7 @@ export default function AnomalyPanel() {
                   <span className="font-mono text-foreground">
                     {a.location || `#${a.asset_index}`}
                   </span>{" "}
-                  <span className="text-muted-foreground">
+                  <span className="tabular-nums text-muted-foreground">
                     {a.algorithm} (err {a.reconstruction_error.toFixed(3)})
                   </span>
                 </li>

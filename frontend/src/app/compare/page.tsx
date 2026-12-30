@@ -54,11 +54,11 @@ export default function ComparePage() {
       <ScrollProgress />
       <main>
         <section
-          className="relative overflow-hidden border-b border-white/10"
+          className="qtrust-hero relative overflow-hidden border-b border-white/10 bg-night"
           aria-labelledby="compare-heading"
         >
           <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
+          <div className="hero-enter relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <p className="text-micro font-semibold uppercase tracking-[0.28em] text-quantum-soft">
               The alternatives, honestly
             </p>
@@ -112,8 +112,8 @@ export default function ComparePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {ROWS.map((row, r) => (
-                      <tr key={row.capability} className="border-b border-white/10 align-top">
+                    {ROWS.map((row) => (
+                      <tr key={row.capability} className="border-b border-white/10 align-top transition-colors hover:bg-white/[0.03]">
                         <th
                           scope="row"
                           className="px-4 py-4 text-left font-medium text-night-ink"

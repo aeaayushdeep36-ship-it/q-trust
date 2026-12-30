@@ -19,6 +19,7 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll.client";
 import { LatticeField } from "@/components/motion/lattice-field.client";
 import { WorkflowStory } from "@/components/motion/workflow-story.client";
 import { CountUp } from "@/components/ui/count-up.client";
+import { WordReveal } from "@/components/ui/word-reveal.client";
 import { REGISTRY_CONTRACTS, SCANNER_COVERAGE, VERIFICATION_MODE } from "@/lib/public-stats";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { BentoCard, BentoGrid } from "@/components/ui/bento";
@@ -37,17 +38,19 @@ function DemoRecords() {
   const records = demoRecords.records.filter((record) => record.assetId);
   if (!records.length) return null;
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-[11px] text-night-ink-soft">
-      <span className="uppercase tracking-[0.16em]">Live on-chain records</span>
-      {records.map((record) => (
-        <Link
-          key={record.assetId}
-          href={`/v/${record.assetId}`}
-          className="rounded-full border border-white/15 px-2.5 py-1 font-medium text-night-ink-soft transition hover:border-quantum-soft hover:text-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
-        >
-          {record.label.replace("Q-Trust ", "")}
-        </Link>
-      ))}
+    <div className="mt-3 flex flex-col gap-2 px-1 text-[11px] text-night-ink-soft">
+      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-night-ink-soft/80">Live on-chain records</span>
+      <div className="flex flex-wrap items-center gap-2">
+        {records.map((record) => (
+          <Link
+            key={record.assetId}
+            href={`/v/${record.assetId}`}
+            className="whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 font-medium text-night-ink-soft transition hover:border-quantum-soft/70 hover:bg-quantum/10 hover:text-quantum-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night"
+          >
+            {record.label.replace("Q-Trust ", "")}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
@@ -55,7 +58,7 @@ function DemoRecords() {
 function Hero() {
   return (
     <section
-      className="qtrust-hero relative overflow-hidden border-b border-white/10"
+      className="qtrust-hero relative overflow-hidden border-b border-white/10 bg-night"
       aria-labelledby="hero-heading"
     >
       <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -63,13 +66,9 @@ function Hero() {
       <div className="relative mx-auto max-w-[88rem] px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-28 lg:pt-28">
         <div className="grid js-hero items-end gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.75fr)] lg:gap-20">
           <div className="hero-enter">
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-quantum-soft">
-              <span className="h-px w-10 bg-quantum-soft" aria-hidden="true" />{" "}
-              <ShimmerText>Q-Trust protocol</ShimmerText>
-            </div>
             <h1
               id="hero-heading"
-              className="text-hero mt-8 max-w-5xl font-semibold text-night-ink [overflow-wrap:anywhere]"
+              className="text-hero max-w-5xl font-semibold text-night-ink [overflow-wrap:anywhere]"
             >
               <span className="hero-line" style={{ "--line-index": 0 } as CSSProperties}>Make trust</span>
               <span className="hero-line text-quantum-soft" style={{ "--line-index": 1 } as CSSProperties}>verifiable.</span>
@@ -98,11 +97,11 @@ function Hero() {
               <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-qtrust-300" aria-hidden="true" /> Open verification — no wallet needed to verify</span>
             </div>
           </div>
-          <div className="hero-enter hero-enter-delay lg:pb-3">
+          <div className="hero-enter hero-enter-delay lg:pb-2">
             <VerifyBox />
-            <div className="mt-4 flex items-center justify-between px-1 text-[11px] uppercase tracking-[0.16em] text-night-ink-soft">
+            <div className="mt-4 flex items-center justify-between border-b border-white/10 px-1 pb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-night-ink-soft">
               <span>Live verification surface</span>
-              <span>{CHAIN.name} / {CHAIN.id}</span>
+              <span className="text-night-ink-soft/90">{CHAIN.name} / {CHAIN.id}</span>
             </div>
             <DemoRecords />
           </div>
@@ -144,13 +143,13 @@ function SignalStrip() {
   return (
     <div className="signal-strip overflow-hidden border-b border-white/10 bg-night-raised py-4" aria-label="Q-Trust capabilities">
       <div className="signal-fade">
-        <div className="signal-track flex min-w-max items-center gap-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
+        <div className="signal-track flex min-w-max items-center gap-8 text-label font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
           {row("live")}
           <span aria-hidden="true" className="flex min-w-max items-center gap-8">
             {row("dup")}
           </span>
         </div>
-        <div aria-hidden="true" className="signal-track-reverse mt-4 flex min-w-max items-center gap-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
+        <div aria-hidden="true" className="signal-track-reverse mt-4 flex min-w-max items-center gap-8 text-label font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
           {row("echo")}
           {row("echo-dup")}
         </div>
@@ -240,8 +239,9 @@ function ProductSection() {
           <div className="mb-10 flex flex-col justify-between gap-5 border-t border-border pt-6 lg:flex-row lg:items-end">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Inside the workspace</p>
-              <h2 id="product-heading" className="mt-5 max-w-xl text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:max-w-2xl sm:text-5xl lg:max-w-xl lg:text-6xl">
-                One system,<br />the whole migration.
+              <h2 id="product-heading" className="mt-5 max-w-xl text-4xl font-semibold leading-[0.96] tracking-[-0.055em] sm:max-w-2xl sm:text-5xl lg:max-w-xl lg:text-6xl">
+                <WordReveal text="One system," /><br />
+                <WordReveal text="the whole migration." delayMs={90} />
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
@@ -276,8 +276,8 @@ function ProofSection() {
           <Reveal>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Proof, by design</p>
-              <h2 id="proof-heading" className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] sm:text-7xl">
-                A record that can leave the room.
+              <h2 id="proof-heading" className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.92] tracking-[-0.06em] sm:text-7xl">
+                <WordReveal text="A record that can leave the room." />
               </h2>
             </div>
           </Reveal>
@@ -296,7 +296,7 @@ function ProofSection() {
                 className={`py-8 sm:px-6 lg:py-10 ${index > 0 ? "border-t border-night/20 sm:border-l sm:border-t-0" : ""}`}
               >
                 <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{item.label}</div>
-                <div className="mt-5 text-5xl font-semibold tracking-[-0.06em]">{item.value}</div>
+                <div className="mt-5 text-5xl font-semibold tracking-[-0.06em] tabular-nums">{item.value}</div>
                 <p className="mt-4 max-w-xs text-sm leading-6 text-foreground">{item.copy}</p>
               </div>
             ))}
@@ -371,10 +371,10 @@ function RaceSection() {
               </p>
               <h2
                 id="race-heading"
-                className="mt-6 max-w-2xl text-4xl font-semibold leading-[0.93] tracking-[-0.06em] sm:text-6xl"
+                className="mt-6 max-w-2xl text-4xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-6xl"
               >
-                Same estate. Two plans.<br />
-                <span className="text-night-ink-soft">Different exposure.</span>
+                <WordReveal text="Same estate. Two plans." /><br />
+                <WordReveal text="Different exposure." className="text-night-ink-soft" delayMs={110} />
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-night-ink-soft">

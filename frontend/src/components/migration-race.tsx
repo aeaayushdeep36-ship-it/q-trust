@@ -241,7 +241,7 @@ export function MigrationRace() {
           type="button"
           onClick={play}
           disabled={running && !finished}
-          className="inline-flex items-center gap-2 rounded-full border border-night-edge px-4 py-2 text-xs font-semibold text-night-ink transition hover:border-quantum-soft hover:bg-night-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-full border border-night-edge px-4 py-2 text-xs font-semibold text-night-ink transition hover:border-quantum-soft hover:bg-night-raised active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
         >
           {finished ? "Replay the race" : running ? "Racing…" : "Play the race"}
         </button>
@@ -281,6 +281,7 @@ export function MigrationRace() {
                 fill={lane.key === "outcome" ? "#67e8f9" : "#f8fafc"}
                 textAnchor="end"
                 transform={`translate(${NUM_WIDTH}, 0)`}
+                style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {formatQrd(lane.live)}
               </text>

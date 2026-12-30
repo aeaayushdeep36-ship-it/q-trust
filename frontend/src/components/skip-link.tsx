@@ -12,7 +12,7 @@
  */
 export function SkipLink() {
   return (
-    <a href="#main-content" className="skip-link sr-only">
+    <a href="#main-content" className="skip-link sr-only focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft">
       Skip to content
     </a>
   );

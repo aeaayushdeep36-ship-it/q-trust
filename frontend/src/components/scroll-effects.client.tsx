@@ -1,7 +1,17 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
+
+const subscribeReducedMotion = (cb: () => void) => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener?.("change", cb);
+  return () => mq.removeEventListener?.("change", cb);
+};
+const getReducedMotionSnapshot = () => prefersReducedMotion();
+const getReducedMotionServerSnapshot = () => false;
 
 /**
  * Entrance variants. "blur" is the default and matches the pre-variant
@@ -31,6 +41,11 @@ const VARIANT_CLASS: Record<RevealVariant, string> = {
 
 export function Reveal({ children, className = "", delay = 0, once = true, variant = "blur" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduced = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
   const [visible, setVisible] = useState(false);
   // Inside a `data-reveal-group` parent, this Reveal's index among the
   // group's direct `.reveal` children becomes an incremental delay. Computed
@@ -38,6 +53,7 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
   const [staggerOffset, setStaggerOffset] = useState(0);
 
   useEffect(() => {
+    if (reduced) return;
     const element = ref.current;
     if (!element) return;
 
@@ -61,13 +77,14 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [once]);
+  }, [once, reduced]);
 
   const variantClass = VARIANT_CLASS[variant];
+  const isVisible = reduced || visible;
   return (
     <div
       ref={ref}
-      className={`reveal ${variantClass} ${visible ? "reveal-visible" : ""} ${className}`.trim()}
+      className={`reveal ${variantClass} ${isVisible ? "reveal-visible" : ""} ${className}`.trim()}
       style={{ "--reveal-delay": `${delay + staggerOffset}ms` } as CSSProperties}
     >
       {children}
@@ -77,6 +94,7 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
 
 export function ScrollProgress() {
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     let frame = 0;
     const update = () => {
       frame = 0;

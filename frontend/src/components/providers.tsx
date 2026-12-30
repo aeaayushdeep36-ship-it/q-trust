@@ -31,7 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <RainbowKitProvider
           initialChain={CHAIN}
           theme={lightTheme({
-            accentColor: "#0a675f",
+            accentColor: "#0a635c",
             accentColorForeground: "white",
             borderRadius: "medium",
             overlayBlur: "small",

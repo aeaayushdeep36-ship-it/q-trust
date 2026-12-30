@@ -86,7 +86,7 @@ export function ErrorState({
           onClick={onRetry}
           disabled={retrying}
           aria-busy={retrying}
-          className="mt-3 inline-flex items-center rounded-lg border border-danger-border bg-card px-3 py-1.5 text-micro font-semibold text-danger transition hover:bg-danger-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
+          className="mt-3 inline-flex items-center rounded-lg border border-danger-border bg-card px-3 py-1.5 text-micro font-semibold text-danger transition motion-reduce:transition-none hover:bg-danger-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
         >
           {retrying ? "Retrying…" : "Try again"}
         </button>

@@ -46,7 +46,7 @@ const GRAPH = {
       ],
       isAccessibleForFree: true,
       license: "https://opensource.org/licenses/MIT",
-      sameAs: ["https://github.com/humoge7502/q-trust"],
+      sameAs: ["https://github.com/aeaayushdeep36-ship-it/q-trust"],
       potentialAction: {
         "@type": "VerifyAction",
         name: "Verify a Q-Trust attestation",

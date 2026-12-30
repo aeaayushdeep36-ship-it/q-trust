@@ -275,7 +275,7 @@ export function PlanningPanel() {
       {state === "done" && plan ? (
         <PlanView plan={plan} />
       ) : state === "loading" ? (
-        <div className="mt-4 animate-pulse space-y-2" aria-hidden="true">
+        <div className="mt-4 animate-pulse motion-reduce:animate-none space-y-2" aria-hidden="true">
           <div className="h-4 w-1/3 rounded bg-neutral-surface" />
           <div className="h-8 w-full rounded bg-neutral-surface" />
           <div className="h-8 w-full rounded bg-neutral-surface" />
@@ -307,7 +307,7 @@ export function PlanningPanel() {
                   <strong>Priority rationale:</strong> {item.priority_rationale}
                 </p>
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">Ordering cue: {item.why_first}</p>
-                <pre className="mt-2 overflow-x-auto rounded-lg bg-night p-3 font-mono text-[11px] text-night-ink">
+                <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-night p-3 font-mono text-[11px] text-night-ink">
                   {item.code_example}
                 </pre>
               </div>
@@ -348,7 +348,7 @@ function PlanView({ plan }: { plan: PlanResult }) {
       ) : null}
 
       {/* Desktop table */}
-      <div className="hidden overflow-x-auto md:block">
+      <div tabIndex={0} role="region" aria-label="Migration plan table" className="hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 md:block">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">Migration plan — ranked assets</caption>
           <thead>
@@ -371,8 +371,8 @@ function PlanView({ plan }: { plan: PlanResult }) {
                   data-testid="plan-row"
                   data-asset-id={a.asset_id}
                 >
-                  {/* `text-muted-foreground`, not `text-slate-400`: slate-400 on
-                      white measures 2.64:1 and fails WCAG AA outright. */}
+                  {/* Uses semantic muted-foreground (AAA on white) instead of a
+                      low-contrast raw neutral gray. */}
                   <td className="py-2 pr-2 font-mono text-muted-foreground">#{a.rank}</td>
                   <td className="py-2 pr-2 font-mono text-foreground">{a.asset_id}</td>
                   <td className="py-2 pr-2 text-neutral">{a.algorithm}</td>
@@ -494,7 +494,7 @@ function ObjectiveParetoView({ objective }: { objective: ObjectivePlanResponse }
           <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Pareto trade-off: risk vs speed vs cost
           </h4>
-          <div className="mt-2 overflow-x-auto rounded-xl border border-border">
+          <div tabIndex={0} role="region" aria-label="Pareto trade-off table" className="mt-2 overflow-x-auto rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-border bg-canvas text-label uppercase tracking-[0.12em] text-muted-foreground">

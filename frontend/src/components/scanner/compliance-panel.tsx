@@ -141,7 +141,7 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                   </div>
                 </div>
 
-                <div className="mt-5 hidden overflow-x-auto rounded-xl border border-border md:block">
+                <div tabIndex={0} role="region" aria-label="Compliance findings table" className="mt-5 hidden overflow-x-auto rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 md:block">
                   <table className="w-full text-left text-xs">
                     <caption className="sr-only">Compliance findings</caption>
                     <thead>

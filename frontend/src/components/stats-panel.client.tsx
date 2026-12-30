@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CHAIN } from "@/lib/config";
 import { API_BASE_URL } from "@/lib/api";
 import { TESTS_AND_AUDITS } from "@/lib/public-stats";
+import { Reveal } from "@/components/scroll-effects.client";
 import { CountUp } from "@/components/ui/count-up.client";
 import { BeakerIcon, ChartBarIcon, ClockIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
 
@@ -106,10 +107,12 @@ export function PublicStatsClient() {
       <StatsTicker />
       <div className="mx-auto max-w-[88rem] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><h2 id="stats-heading" className="font-mono text-micro font-bold uppercase tracking-[0.28em] text-quantum">The system, in public</h2><p className="mt-3 text-sm text-night-ink-soft">Signals that make the protocol inspectable before it is trusted.</p></div><span className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs ${isLive ? "border-quantum-soft text-quantum" : "border-night-edge text-night-ink-soft"}`}><span className={`h-1.5 w-1.5 rounded-full ${isLive ? "bg-quantum" : "bg-night-ink-faint"}`} aria-hidden="true" /> {isLive ? "API live" : error ? "API unavailable" : "Checking API…"}<ClockIcon className="ml-1 h-3.5 w-3.5" aria-hidden="true" /></span></div>
-        <dl className="mt-10 grid border-y border-night-edge sm:grid-cols-2">
-          {stats.map((stat, index) => <div key={stat.label} className={`py-7 sm:px-6 lg:py-8 ${index % 2 === 1 ? "border-t border-night-edge sm:border-l sm:border-t-0" : ""}`}><dt className="flex items-center gap-2 text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft"><stat.icon className="h-3.5 w-3.5 text-night-ink-soft" aria-hidden="true" /> {stat.label}</dt><dd className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-night-ink tabular-nums">{stat.value}</dd><dd className="mt-2 max-w-[14rem] text-xs leading-5 text-night-ink-soft">{stat.sub}</dd></div>)}
-        </dl>
-        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs text-night-ink-soft"><Link href="/scanner" className="inline-flex items-center gap-2 transition hover:text-night-ink"><ChartBarIcon className="h-3.5 w-3.5 text-quantum" aria-hidden="true" /> Run a scan</Link><Link href="/v" className="inline-flex items-center gap-2 transition hover:text-night-ink"><ShieldCheckIcon className="h-3.5 w-3.5 text-quantum" aria-hidden="true" /> Verify an asset</Link><span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-quantum" aria-hidden="true" /> Same-origin API proxy</span></div>
+        <Reveal variant="rise">
+          <dl className="mt-10 grid border-y border-night-edge sm:grid-cols-2">
+            {stats.map((stat, index) => <div key={stat.label} className={`py-7 sm:px-6 lg:py-8 ${index % 2 === 1 ? "border-t border-night-edge sm:border-l sm:border-t-0" : ""}`}><dt className="flex items-center gap-2 text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft"><stat.icon className="h-3.5 w-3.5 text-night-ink-soft" aria-hidden="true" /> {stat.label}</dt><dd className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-night-ink tabular-nums">{stat.value}</dd><dd className="mt-2 max-w-[14rem] text-xs leading-5 text-night-ink-soft">{stat.sub}</dd></div>)}
+          </dl>
+        </Reveal>
+        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-xs text-night-ink-soft"><Link href="/scanner" className="inline-flex items-center gap-2 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"><ChartBarIcon className="h-3.5 w-3.5 text-quantum" aria-hidden="true" /> Run a scan</Link><Link href="/v" className="inline-flex items-center gap-2 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"><ShieldCheckIcon className="h-3.5 w-3.5 text-quantum" aria-hidden="true" /> Verify an asset</Link><span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-quantum" aria-hidden="true" /> Same-origin API proxy</span></div>
       </div>
     </section>
   );

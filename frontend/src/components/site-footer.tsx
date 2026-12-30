@@ -11,6 +11,7 @@ import Link from "next/link";
 import { API_DOCS_URL } from "@/lib/api";
 import { CHAIN } from "@/lib/config";
 import { CurrentYear } from "@/components/ui/current-year";
+import { QTrustLogoMark } from "@/components/ui/brand-mark";
 import { ArrowTopRightOnSquareIcon, ShieldCheckIcon } from "@/app/icons";
 
 const explorerUrl =
@@ -21,6 +22,7 @@ const columns = [
   {
     label: "Product",
     links: [
+      { label: "Enterprise", href: "/enterprise" },
       { label: "Scanner", href: "/scanner" },
       { label: "Dashboard", href: "/dashboard" },
       { label: "Vendor portal", href: "/vendors" },
@@ -28,9 +30,6 @@ const columns = [
       { label: "PQC Lab", href: "/pqc-lab" },
       { label: "Verify", href: "/v" },
       { label: "Trust ledger", href: "/ledger" },
-      { label: "Certification", href: "/certify" },
-      { label: "Evidence", href: "/evidence" },
-      { label: "Pricing", href: "/pricing" },
     ],
   },
   {
@@ -40,8 +39,8 @@ const columns = [
       { label: "Watch demo", href: "/demo" },
       { label: "For developers", href: "/developers" },
       { label: "API reference", href: `${docsBase}/docs`, external: true },
-      { label: "Documentation", href: "https://humoge7502.github.io/q-trust/", external: true },
-      { label: "GitHub", href: "https://github.com/humoge7502/q-trust", external: true },
+      { label: "Documentation", href: "https://aeaayushdeep36-ship-it.github.io/q-trust/", external: true },
+      { label: "GitHub", href: "https://github.com/aeaayushdeep36-ship-it/q-trust", external: true },
       { label: "Block explorer", href: explorerUrl, external: true },
     ],
   },
@@ -52,6 +51,9 @@ const columns = [
       { label: "Why now (the threat)", href: "/why-now" },
       { label: "Q-Trust vs. alternatives", href: "/compare" },
       { label: "The operating loop", href: "/#workflow" },
+      { label: "Certification", href: "/certify" },
+      { label: "Evidence", href: "/evidence" },
+      { label: "Pricing", href: "/pricing" },
     ],
   },
 ];
@@ -67,10 +69,10 @@ export function SiteFooter() {
               className="group inline-flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
             >
               <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-quantum-soft text-[11px] font-bold tracking-widest text-night transition group-hover:bg-quantum"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-quantum/30 bg-quantum/10 transition motion-reduce:transition-none group-hover:border-quantum/60 group-hover:bg-quantum/20"
                 aria-hidden="true"
               >
-                QT
+                <QTrustLogoMark className="h-5 w-5" />
               </span>
               <span className="text-sm font-semibold text-night-ink">Q-Trust</span>
             </Link>
@@ -90,7 +92,7 @@ export function SiteFooter() {
 
           {columns.map((column) => (
             <nav key={column.label} aria-label={column.label} className="text-xs">
-              <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
+              <h2 className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
                 {column.label}
               </h2>
               <ul className="mt-4 space-y-3">
@@ -121,7 +123,7 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-[11px] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-micro sm:flex-row sm:items-center sm:justify-between">
           <p>
             © <CurrentYear /> Q-Trust contributors · MIT licensed
           </p>

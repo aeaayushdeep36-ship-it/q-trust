@@ -11,7 +11,7 @@
  * instead of advertising the production one.
  *
  * The fallback is the application origin, not the documentation site. Those are
- * two different deployments: `humoge7502.github.io/q-trust` serves MkDocs, so a
+ * two different deployments: `aeaayushdeep36-ship-it.github.io/q-trust` serves MkDocs, so a
  * build that fell back to it advertised canonicals, sitemap entries and an
  * `og:image` on a host that does not contain the app's routes or assets. The
  * production Vercel build sets the env var, which is why the live HTML is

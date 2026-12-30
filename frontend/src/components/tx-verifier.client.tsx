@@ -59,7 +59,7 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-night px-5 py-3 text-sm font-semibold text-white transition hover:bg-night-raised disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-night px-5 py-3 text-sm font-semibold text-white transition hover:bg-night-raised disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
           >
             {loading ? "Inspecting RPC…" : "Verify Tx Hash"}
           </button>
@@ -90,7 +90,7 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
               href={result.explorer_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-qtrust-600 hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
             >
               BaseScan receipt <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
@@ -118,7 +118,7 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
                     {ev.contract ?? "Contract"} · {ev.event_name ?? "Raw log"}
                   </p>
                   {Object.keys(ev.args).length > 0 ? (
-                    <pre className="mt-1 overflow-x-auto font-mono text-[11px] text-muted-foreground">
+                    <pre tabIndex={0} className="mt-1 overflow-x-auto font-mono text-[11px] text-muted-foreground">
                       {JSON.stringify(ev.args, null, 2)}
                     </pre>
                   ) : null}

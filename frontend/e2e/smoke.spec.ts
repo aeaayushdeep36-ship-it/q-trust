@@ -132,7 +132,7 @@ test("every app route exposes navigation", async ({ page, isMobile }) => {
       await expect(nav, `no primary navigation on ${route}`).toBeVisible({
         timeout: ASSERT_BUDGET,
       });
-      await expect(nav.getByRole("link", { name: "Scanner" })).toBeVisible({
+      await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible({
         timeout: ASSERT_BUDGET,
       });
     }

@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAccount } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useUserRole } from "@/hooks/use-user-role";
-import { GateLoading, WalletGate, useMounted } from "@/components/wallet-gate";
+import { GateLoading, WalletGate, useGateTimeout, useMounted } from "@/components/wallet-gate";
 import { ShieldCheckIcon, XCircleIcon, ClockIcon, ArrowRightIcon } from "@/app/icons";
 import { fetchOrgMigrations, fetchOrgAssets, fetchAssetVerification } from "@/lib/api";
 import { OperatorAccessPanel } from "@/components/operator-access";
@@ -57,7 +57,7 @@ function PanelSkeleton({ rows = 4 }: { rows?: number }) {
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <Panel>
+    <Panel className="card-lift">
       <PanelBody>
         <PanelTitle>{label}</PanelTitle>
         <p className="mt-2 font-display text-2xl font-semibold tabular-nums tracking-[-0.03em] text-foreground">
@@ -346,8 +346,10 @@ export default function DashboardPage() {
   const mounted = useMounted();
   const { address, isConnecting, isReconnecting } = useAccount();
   const { isLoading: roleLoading } = useUserRole();
+  const gatePending = !mounted || isConnecting || isReconnecting || roleLoading;
+  const gateTimedOut = useGateTimeout(gatePending, 2500);
 
-  if (!mounted || isConnecting || isReconnecting || roleLoading) {
+  if (gatePending && !gateTimedOut) {
     return (
       <main className="flex-1 bg-canvas text-foreground">
         <GateLoading />

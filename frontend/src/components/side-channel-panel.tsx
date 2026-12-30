@@ -21,7 +21,7 @@ interface SideChannelResponse {
 /**
  * Verdict → semantic tone.
  *
- * The raw pairs here (`text-green-600` on `bg-green-500/15`) were the same shape
+ * The previous raw foreground/translucent-tint pairs were the same shape
  * as the compliance panel's chips, which measured ~2.8:1 and failed WCAG AA.
  * Tones are measured against their own surfaces; see `globals.css`.
  */

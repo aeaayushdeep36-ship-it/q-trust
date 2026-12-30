@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function EnterprisePage() {
   return (
-    <main className="flex-1 bg-slate-950">
+    <main className="flex-1 bg-night">
       <EnterpriseDashboard />
     </main>
   );
