@@ -10,6 +10,7 @@
  *   - CBOM hash
  *   - Provenance graph (Code -> Scanner -> CBOM -> Asset -> Migration),
  *     rendered client-side via next/dynamic so its bundle stays off the
+ *     initial route payload
  *   - Metadata from IPFS (if available)
  *   - "Verify independently" CLI command at the bottom
  */
@@ -17,6 +18,7 @@ import { notFound } from "next/navigation";
 import { ArrowTopRightOnSquareIcon, ShieldCheckIcon, XCircleIcon, ClockIcon } from "@/app/icons";
 import { ProvenanceGraph } from "@/components/provenance-graph";
 import { CodeBlock } from "@/components/ui/code-block";
+import { PageHero } from "@/components/ui/page-hero";
 
 import { ApiError, fetchAsset, fetchAssetVerification, type AssetInfo, type AssetVerification } from "@/lib/api";
 import { fetchIpfsJson } from "@/lib/ipfs-fetch";
@@ -25,6 +27,20 @@ import { BadgeEmbed } from "@/components/badge-embed";
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+function DossierHeader({ index, title }: { index: string; title: string }) {
+  return (
+    <div className="mb-4 flex items-center gap-2.5 border-b border-border pb-3">
+      <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-qtrust-800">
+        {index}
+      </span>
+      <span className="h-px w-4 bg-border" aria-hidden="true" />
+      <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
+        {title}
+      </h2>
+    </div>
+  );
 }
 
 export default async function VerificationPage({ params }: Props) {
@@ -85,27 +101,24 @@ export default async function VerificationPage({ params }: Props) {
 
   return (
     <main className="flex-1 bg-canvas text-foreground">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header — the unified app-layer treatment: mono eyebrow, display
-            title, muted lede, with the status badge as the header action. */}
-        <header className="hero-enter mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Public verification
-            </p>
-            <h1 className="mt-3 font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
-              Q-Trust Attestation
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Public verification of cryptographic asset provenance on {verification.chain_name}
-            </p>
-          </div>
-          <StatusBadge status={status} />
-        </header>
+      <PageHero
+        tone="canvas"
+        compact
+        eyebrow="Public verification"
+        title="Q-Trust Attestation"
+        subtitle={`Public verification of cryptographic asset provenance on ${verification.chain_name}`}
+        badges={[
+          { label: `${verification.chain_name} / ${verification.chain_id}`, tone: "teal" },
+          { label: status === "VALID" ? "On-chain active" : "Attestation revoked", tone: status === "VALID" ? "success" : "warning" },
+        ]}
+        actions={<StatusBadge status={status} />}
+      />
 
-        {/* Asset ID + key facts */}
-        <section className="panel-in rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-foreground">Asset details</h2>
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* 01 · Asset ID + key facts */}
+        <section className="panel-in relative overflow-hidden rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-qtrust-800" />
+          <DossierHeader index="01 · ASSET DETAILS" title="Asset details" />
           <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <Field label="Asset ID" value={asset.asset_id} mono />
             <Field label="Status" value={status} />
@@ -122,42 +135,38 @@ export default async function VerificationPage({ params }: Props) {
           </dl>
         </section>
 
-        {/* Provenance graph */}
+        {/* 02 · Provenance graph */}
         <section className="panel-in mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-foreground">
-            Provenance graph
-          </h2>
+          <DossierHeader index="02 · PROVENANCE GRAPH" title="Provenance graph" />
           <p className="mb-4 text-sm text-muted-foreground">
             The chain of trust from source code scan to on-chain attestation.
           </p>
           <ProvenanceGraph asset={asset} verification={verification} />
         </section>
 
-        {/* IPFS metadata */}
+        {/* 03 · IPFS metadata */}
         {ipfsMetadata && (
           <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-foreground">
-              IPFS metadata
-            </h2>
+            <DossierHeader index="03 · IPFS METADATA" title="IPFS metadata" />
             <CodeBlock
               label="IPFS metadata JSON"
-              className="max-h-96 overflow-auto rounded-lg bg-night p-4 text-xs text-night-ink"
+              className="max-h-96 overflow-auto rounded-lg border border-night-edge bg-night p-4 text-xs text-night-ink"
             >
               <code>{JSON.stringify(ipfsMetadata, null, 2)}</code>
             </CodeBlock>
           </section>
         )}
 
-        {/* Verify independently */}
+        {/* 04 · Verify independently */}
         <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-foreground">Verify independently</h2>
+          <DossierHeader index="04 · INDEPENDENT VERIFICATION" title="Verify independently" />
           <p className="mb-3 text-sm text-muted-foreground">
             Anyone can verify this attestation without trusting Q-Trust. Run the CLI:
           </p>
           {safeAssetId ? (
             <CodeBlock
               label="Independent verification commands"
-              className="overflow-auto rounded-lg bg-night p-4 text-xs text-night-ink"
+              className="overflow-auto rounded-lg border border-night-edge bg-night p-4 text-xs text-night-ink"
             >
               <code>{`# Install the Q-Trust SDK
 pip install qtrust-sdk
@@ -195,7 +204,7 @@ crypto-inspector verify ${safeAssetId}`}</code>
             href={`${verification.chain_id === 8453 ? "https://basescan.org" : "https://sepolia.basescan.org"}/address/${verification.org_did}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
+            className="inline-flex items-center gap-1 font-medium text-qtrust-800 transition motion-reduce:transition-none hover:text-qtrust-900 hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800"
           >
             View on Basescan
             <ArrowTopRightOnSquareIcon className="h-3 w-3" />
@@ -344,7 +353,7 @@ function Field({
 }) {
   return (
     <div className={colSpan2 ? "sm:col-span-2" : ""}>
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <dt className="font-mono text-label font-medium uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </dt>
       <dd className={`mt-1 flex items-center gap-2 text-foreground ${mono ? "font-mono text-xs break-all" : ""}`}>

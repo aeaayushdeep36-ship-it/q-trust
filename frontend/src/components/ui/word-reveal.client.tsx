@@ -5,10 +5,11 @@
  *
  * Progressive enhancement:
  * - SSR and no-JS render full text immediately (hidden state is gated on `html.js`).
- * - `prefers-reduced-motion: reduce` disables transforms/transitions via CSS and
- *   skips observing in JS.
- * - `IntersectionObserver` triggers once (`threshold: 0.2`) with GPU-composited
- *   `transform` + `opacity` only.
+ * - Descender-safe mask (`overflow-clip pb-[0.08em] -mb-[0.08em]`) prevents clipping
+ *   `g`, `y`, `p`, `q` descenders.
+ * - Total stagger delay is hard-capped at 180ms (`36ms` default x 5 words) so
+ *   longer headlines never drag.
+ * - GPU-composited `transform` + `opacity` only (zero `letter-spacing` or `blur`).
  */
 import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -21,15 +22,18 @@ export interface WordRevealProps {
   staggerMs?: number;
 }
 
+const MAX_STAGGER_MS = 180;
+
 export function WordReveal({
   text,
   as: Tag = "span",
   className = "",
   delayMs = 0,
-  staggerMs = 42,
+  staggerMs = 36,
 }: WordRevealProps) {
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const safeDelayMs = Math.max(0, delayMs);
 
   useEffect(() => {
     const el = ref.current;
@@ -46,7 +50,7 @@ export function WordReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.2, rootMargin: "0px 0px -24px 0px" },
+      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -60,11 +64,14 @@ export function WordReveal({
       className={`word-reveal ${visible ? "word-reveal-in" : ""} ${className}`.trim()}
     >
       {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom">
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-clip pb-[0.08em] -mb-[0.08em] align-bottom"
+        >
           <span
             className="word-reveal-word inline-block"
             style={{
-              transitionDelay: `${delayMs + idx * staggerMs}ms`,
+              transitionDelay: `${safeDelayMs + Math.min(idx * staggerMs, MAX_STAGGER_MS)}ms`,
             }}
           >
             {word}

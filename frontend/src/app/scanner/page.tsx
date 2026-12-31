@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CHAIN } from "@/lib/config";
 import { ScannerDashboard } from "@/components/scanner-dashboard";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
   // No "Q-Trust" here: the root layout's `title.template` appends `· Q-Trust`
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * The scanner's operating loop, shown in the header.
+ * The scanner's operating loop, shown in the header instrument panel.
  *
  * These are the three things the surface below actually does — not marketing
  * steps. Keeping them adjacent to the tool (rather than only on the landing
@@ -28,70 +29,64 @@ const LOOP = [
 export default function ScannerPage() {
   return (
     <main className="flex-1 bg-canvas text-foreground">
-      {/* ---------------------------------------------------------------- */}
-      {/* Page header — the unified app-layer treatment: mono eyebrow,       */}
-      {/* display title, muted lede, hairline rule. Same pattern as /v,      */}
-      {/* /certify, /dashboard and /vendors so the product surface reads as  */}
-      {/* one product rather than a bolted-on form.                         */}
-      {/* ---------------------------------------------------------------- */}
-      <header className="border-b border-border bg-canvas">
-        <div className="hero-enter mx-auto max-w-[86rem] px-5 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <p className="flex items-center gap-3 font-mono text-micro font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-              <span className="h-px w-10 bg-qtrust-600" aria-hidden="true" />
-              Q-Trust scanner
-            </p>
-            <p className="font-mono text-micro uppercase tracking-[0.16em] text-muted-foreground">
-              {CHAIN.name} / {CHAIN.id}
-            </p>
-          </div>
-
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-end lg:gap-14">
-            <div>
-              <h1 className="max-w-3xl font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground [overflow-wrap:anywhere] sm:text-4xl">
-                Scan the estate.
-                <br />
-                <span className="text-qtrust-600">Prove the migration.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:mt-6 sm:text-base sm:leading-7">
-                One workspace from inventory to attested remediation: find
-                quantum-vulnerable cryptography, rank the exposure, test it against
-                policy, sequence the work, and anchor the record on-chain.
-              </p>
-            </div>
-
-            <div className="lg:pb-1">
-              {/* The loop is the mental model, but on a phone it pushed the tool
-                  below the fold — the rail's contextual strip already names each
-                  surface, so it is desktop-only. */}
-              <ol className="hidden grid-cols-3 gap-3 border-t border-border pt-4 sm:grid">
+      <PageHero
+        tone="canvas"
+        compact
+        eyebrow="Q-TRUST SCANNER"
+        title={
+          <>
+            Scan the estate.
+            <br />
+            <span className="text-qtrust-800">Prove the migration.</span>
+          </>
+        }
+        subtitle="One workspace from inventory to attested remediation: find quantum-vulnerable cryptography, rank the exposure, test it against policy, sequence the work, and anchor the record on-chain."
+        badges={[
+          { label: `${CHAIN.name} / ${CHAIN.id}`, tone: "teal" },
+          { label: "CycloneDX CBOM · SARIF", tone: "neutral" },
+          { label: "NIST FIPS 203·204·205", tone: "neutral" },
+        ]}
+        aside={
+          <div className="space-y-3">
+            {/* Desktop-only Obsidian 3-step operating loop console card */}
+            <div className="hidden overflow-hidden rounded-xl border border-night-edge bg-night p-4 text-night-ink shadow-sm sm:block">
+              <div className="flex items-center justify-between gap-3 border-b border-night-edge pb-2.5">
+                <p className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
+                  SCANNER.LOOP // 01→03
+                </p>
+                <span className="font-mono text-label uppercase tracking-[0.14em] text-night-ink-soft">
+                  {CHAIN.name}
+                </span>
+              </div>
+              <ol className="mt-3 grid grid-cols-3 gap-3">
                 {LOOP.map((item) => (
-                  <li key={item.step}>
-                    <p className="font-mono text-label tracking-[0.16em] text-muted-foreground">
+                  <li key={item.step} className="min-w-0">
+                    <p className="font-mono text-label font-semibold tracking-[0.16em] text-quantum">
                       {item.step}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-foreground">{item.label}</p>
-                    <p className="mt-0.5 text-micro leading-4 text-muted-foreground">{item.copy}</p>
+                    <p className="mt-1 text-xs font-semibold text-night-ink">{item.label}</p>
+                    <p className="mt-0.5 text-micro leading-4 text-night-ink-soft">{item.copy}</p>
                   </li>
                 ))}
               </ol>
-              <p className="text-micro leading-5 text-muted-foreground sm:mt-5">
-                Web scans run against server-mounted demo directories, so they
-                need an operator key (see Operator access below) — only if the
-                deployment has one configured; an unconfigured development
-                deployment stays open. Verification, risk scoring and compliance
-                evaluation are open to every visitor, no account, no wallet, no
-                key. For live TLS host scans
-                of your own network, use the{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono text-label text-foreground">
-                  crypto-inspector
-                </code>{" "}
-                CLI (quick start in the README).
-              </p>
             </div>
+
+            {/* Concise operator-key & CLI scope note */}
+            <p className="rounded-lg border border-border bg-canvas-raised px-3.5 py-2.5 text-micro leading-5 text-muted-foreground">
+              Web scans run against server-mounted demo directories, so they
+              need an operator key (see Operator access below) — only if the
+              deployment has one configured; an unconfigured development
+              deployment stays open. Verification, risk scoring and compliance
+              evaluation are open to every visitor, no account, no wallet, no
+              key. For live TLS host scans of your own network, use the{" "}
+              <code className="rounded bg-neutral-surface px-1 py-0.5 font-mono text-label text-foreground">
+                crypto-inspector
+              </code>{" "}
+              CLI (quick start in the README).
+            </p>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <div className="mx-auto max-w-[86rem] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
         <ScannerDashboard />

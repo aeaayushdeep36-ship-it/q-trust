@@ -108,7 +108,7 @@ export function ScannerDashboard() {
           </span>
           {activeTab.purpose}
         </p>
-        <p className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
           {state.scanResult
             ? `${state.scanResult.summary.totalFindings} findings · ${state.scanResult.summary.algorithmsDetected.length} algorithms`
             : "no scan yet"}
@@ -131,7 +131,7 @@ export function ScannerDashboard() {
       <EvidencePanel state={state} />
 
       {/* ==================== 06 · SIDE CHANNEL ==================== */}
-      <Tabs.Content value="sidechannel" className="mt-5 focus-visible:outline-none">
+      <Tabs.Content value="sidechannel" className="panel-in mt-5 focus-visible:outline-none">
         <SurfaceEyebrow index="06 / leakage" />
         <div className="mt-3 max-w-xl">
           <SideChannelPanel />
@@ -139,7 +139,7 @@ export function ScannerDashboard() {
       </Tabs.Content>
 
       {/* ==================== 07 · AI PLANNER ==================== */}
-      <Tabs.Content value="planner" className="mt-5 focus-visible:outline-none">
+      <Tabs.Content value="planner" className="panel-in mt-5 focus-visible:outline-none">
         <SurfaceEyebrow index="07 / ordering" />
         <div className="mt-3 max-w-3xl">
           <PlanningPanel />
@@ -147,7 +147,7 @@ export function ScannerDashboard() {
       </Tabs.Content>
 
       {/* ==================== 08 · AI & GPU LAB ==================== */}
-      <Tabs.Content value="lab" className="mt-5 focus-visible:outline-none">
+      <Tabs.Content value="lab" className="panel-in mt-5 focus-visible:outline-none">
         <SurfaceEyebrow index="08 / lab" />
         <div className="mt-3 space-y-4">
           <QuantumThreatPanel />

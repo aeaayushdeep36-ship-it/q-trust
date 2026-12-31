@@ -12,8 +12,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRightIcon } from "@/app/icons";
 import { JsonLd } from "@/components/json-ld";
-import { Reveal } from "@/components/scroll-effects.client";
 import { CodeBlock } from "@/components/ui/code-block";
+import { PageHero } from "@/components/ui/page-hero";
 import { VerifyForm } from "@/components/verify-form.client";
 import { TxVerifier } from "@/components/tx-verifier.client";
 import { parseAssetId } from "@/lib/config";
@@ -27,14 +27,17 @@ export const metadata: Metadata = {
 
 const EXPLAINER = [
   {
+    index: "01",
     label: "What it is",
     body: "A 32-byte on-chain identifier assigned when an asset's cryptographic inventory is first recorded. It is the only value needed to look up a record.",
   },
   {
+    index: "02",
     label: "Where to find it",
     body: "Your migration report, the Q-Trust dashboard, or the link a vendor sends you. It always looks like 0x followed by 64 hexadecimal characters.",
   },
   {
+    index: "03",
     label: "What you get back",
     body: "Verification status, the attesting organization, the CBOM hash, the anchor timestamp and the provenance chain from source to migration.",
   },
@@ -64,43 +67,42 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
   return (
     <main className="flex-1 bg-canvas text-foreground">
       <JsonLd />
-      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="hero-enter">
-          <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Public verification
-          </p>
-          <h1 className="mt-6 max-w-2xl font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
-            Check the record yourself.
-          </h1>
-          <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground">
-            Q-Trust&apos;s claim is that a migration can be independently
-            inspected. This is where that claim is tested — paste an asset ID and
-            read the on-chain record without trusting this interface or anyone
-            operating it.
-          </p>
+      <PageHero
+        tone="canvas"
+        compact
+        eyebrow="Public verification"
+        title="Check the record yourself."
+        subtitle="Q-Trust's claim is that a migration can be independently inspected. This is where that claim is tested — paste an asset ID and read the on-chain record without trusting this interface or anyone operating it."
+      />
+
+      <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8 sm:pb-24 lg:px-12">
+        {/* ASSET.LOOKUP instrument card */}
+        <div className="overflow-hidden rounded-2xl border border-border bg-canvas-raised shadow-sm">
+          <div aria-hidden="true" className="h-0.5 w-full bg-qtrust-800" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-3 font-mono text-label font-semibold uppercase tracking-[0.18em] text-qtrust-800 sm:px-8">
+            <span>ASSET.LOOKUP // 32-BYTE HEX</span>
+            <span className="text-muted-foreground">READ-ONLY · NO WALLET</span>
+          </div>
+          <div className="p-6 sm:p-8">
+            <VerifyForm />
+            {raw && !resolved ? (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg bg-warning-surface px-3 py-2 text-xs font-medium text-warning ring-1 ring-inset ring-warning-border"
+              >
+                That asset ID is not in the expected format. Use 0x followed by 64
+                hexadecimal characters.
+              </p>
+            ) : null}
+          </div>
         </div>
 
-        <Reveal variant="rise" className="mt-10 rounded-2xl border border-border bg-canvas-raised p-6 shadow-sm sm:p-8">
-          <VerifyForm />
-          {raw && !resolved ? (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg bg-warning-surface px-3 py-2 text-xs font-medium text-warning ring-1 ring-inset ring-warning-border"
-            >
-              That asset ID is not in the expected format. Use 0x followed by 64
-              hexadecimal characters.
-            </p>
-          ) : null}
-        </Reveal>
-
-        <Reveal variant="rise" delay={60}>
-          <section aria-labelledby="tx-verify-heading" className="mt-10">
-            <h2 id="tx-verify-heading" className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground">
-              Or inspect a Base Sepolia transaction hash directly
-            </h2>
-            <TxVerifier initialHash={typeof txParam === "string" ? txParam : ""} />
-          </section>
-        </Reveal>
+        <section aria-labelledby="tx-verify-heading" className="mt-10">
+          <h2 id="tx-verify-heading" className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground">
+            Or inspect a Base Sepolia transaction hash directly
+          </h2>
+          <TxVerifier initialHash={typeof txParam === "string" ? txParam : ""} />
+        </section>
 
         <dl className="mt-10 grid border-t border-border sm:grid-cols-3">
           {EXPLAINER.map((item, index) => (
@@ -111,6 +113,7 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
               }`}
             >
               <dt className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="mr-2 text-qtrust-800">{item.index}</span>
                 {item.label}
               </dt>
               <dd className="mt-3 text-xs leading-6 text-muted-foreground">{item.body}</dd>
@@ -135,35 +138,35 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm font-semibold">
             <Link
               href="/scanner"
-              className="inline-flex items-center gap-2 text-foreground underline decoration-border underline-offset-8 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              className="inline-flex items-center gap-2 text-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               Start your own scan
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/passport"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               Quantum Readiness Passport
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/pqc-lab"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               PQC verification lab
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/certify"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               Verify a certification bundle
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/#workflow"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               How the protocol works
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />

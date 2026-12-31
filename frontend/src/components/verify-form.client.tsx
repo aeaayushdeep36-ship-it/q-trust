@@ -37,7 +37,7 @@ export function VerifyForm() {
     >
       <label htmlFor="asset-id" className="block text-sm font-medium text-foreground">
         Asset ID
-        <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+        <span className="ml-2 font-mono text-xs font-normal tabular-nums text-muted-foreground">
           0x + 64 hex
         </span>
       </label>
@@ -54,12 +54,12 @@ export function VerifyForm() {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "asset-id-error asset-id-help" : "asset-id-help"}
           onChange={clearError}
-          className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-3 font-mono text-xs text-foreground placeholder:text-muted-foreground transition focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/25 aria-[invalid=true]:border-risk-critical"
+          className="min-w-0 flex-1 rounded-xl border border-border bg-canvas-raised px-3 py-3 font-mono text-xs text-foreground placeholder:text-muted-foreground transition motion-reduce:transition-none focus:border-qtrust-800 focus:outline-none focus:ring-2 focus:ring-qtrust-800/25 aria-[invalid=true]:border-risk-critical"
         />
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-night px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-night-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 motion-reduce:hover:translate-y-0"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-night px-5 py-3 text-sm font-semibold text-white transition motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-night-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 motion-reduce:hover:translate-y-0"
         >
           {pending ? "Opening…" : "Verify"}
         </button>
@@ -80,7 +80,7 @@ export function VerifyForm() {
                   input.focus();
                 }
               }}
-              className="font-medium text-foreground underline decoration-night-ink-soft underline-offset-4 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-night"
+              className="font-medium text-qtrust-800 underline decoration-qtrust-800/40 underline-offset-4 transition motion-reduce:transition-none hover:text-qtrust-900 hover:decoration-qtrust-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800"
             >
               use the example
             </button>

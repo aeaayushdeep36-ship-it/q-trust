@@ -204,13 +204,28 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
         <Dialog.Overlay className="fixed inset-0 z-50 bg-night/70 backdrop-blur-sm motion-reduce:transition-none" />
         <Dialog.Content
           aria-label="Command palette"
-          className="fixed left-1/2 top-[12vh] z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-night-raised shadow-2xl focus-visible:outline-none"
+          className="fixed left-1/2 top-[12vh] z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-2xl border border-white/15 bg-night-raised shadow-2xl focus-visible:outline-none"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-quantum/65 to-transparent"
+          />
           <Dialog.Title className="sr-only">Command palette</Dialog.Title>
           <Dialog.Description className="sr-only">
             Search and jump to any part of Q-Trust.
           </Dialog.Description>
-          <div className="border-b border-white/10">
+          <div className="flex items-center gap-3 border-b border-white/10 px-4">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 15 15"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0 text-night-ink-soft"
+            >
+              <circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M10.25 10.25 13.25 13.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
             <input
               value={query}
               onChange={(event) => updateQuery(event.target.value)}
@@ -225,8 +240,11 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
               placeholder="Search pages and actions…"
               autoComplete="off"
               spellCheck={false}
-              className="w-full bg-transparent px-5 py-4 text-sm text-white placeholder:text-night-ink-soft focus-visible:outline-none"
+              className="w-full bg-transparent py-4 text-sm text-white placeholder:text-night-ink-soft focus-visible:outline-none"
             />
+            <kbd className="hidden shrink-0 rounded border border-white/15 bg-white/[0.05] px-1.5 py-0.5 font-mono text-label leading-none text-night-ink-soft sm:inline-block">
+              ESC
+            </kbd>
           </div>
           <div
             ref={listRef}
@@ -247,14 +265,17 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
                 return (
                   <div key={`${item.group}-${item.label}`}>
                     {header && (
-                      <p
+                      <div
                         className={cn(
-                          "px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-night-ink-soft",
+                          "flex items-center justify-between px-3 pb-1.5 pt-3 font-mono text-label font-semibold uppercase tracking-[0.18em] text-night-ink-soft",
                           index === 0 && "pt-1.5",
                         )}
                       >
-                        {header}
-                      </p>
+                        <span>{header}</span>
+                        <span className="rounded border border-white/10 bg-night/70 px-1.5 py-0.5 font-mono text-label tabular-nums text-night-ink-soft">
+                          {results.filter((r) => r.group === header).length}
+                        </span>
+                      </div>
                     )}
                     <button
                       type="button"
@@ -266,15 +287,34 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => go(item.href)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
+                        "relative flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
                         index === activeIndex
                           ? "bg-quantum-soft/10 text-white"
-                          : "text-night-ink-soft",
+                          : "text-night-ink-soft hover:bg-white/[0.04] hover:text-night-ink",
                       )}
                     >
-                      <span className="font-medium">{item.label}</span>
-                      <span className="hidden text-xs text-night-ink-soft sm:block">
-                        {item.hint}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "pointer-events-none absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-quantum transition-opacity duration-150 motion-reduce:transition-none",
+                          index === activeIndex ? "opacity-100" : "opacity-0",
+                        )}
+                      />
+                      <div className="min-w-0 pl-1">
+                        <span className="block truncate font-medium">{item.label}</span>
+                        <span className="hidden truncate text-xs text-night-ink-soft sm:block">
+                          {item.hint}
+                        </span>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded border px-1.5 py-0.5 font-mono text-label",
+                          index === activeIndex
+                            ? "border-quantum/35 bg-night-primary-surface text-quantum-soft"
+                            : "border-white/10 bg-night/80 text-night-ink-soft",
+                        )}
+                      >
+                        {item.href}
                       </span>
                     </button>
                   </div>

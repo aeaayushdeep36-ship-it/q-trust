@@ -60,9 +60,44 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-night text-night-ink-soft">
-      <div className="mx-auto max-w-[88rem] px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,minmax(0,0.7fr))] lg:gap-10">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-night text-night-ink-soft">
+      {/* Top 1px specular cyan hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-quantum/50 to-transparent"
+      />
+
+      {/* Top Hairline Network Status Strip */}
+      <div className="border-b border-white/10 bg-night-raised/60">
+        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-2.5 font-mono text-micro uppercase tracking-[0.14em] sm:px-8 lg:px-12">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-2 text-quantum-soft">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-quantum-soft"
+              />
+              {CHAIN.name.toUpperCase()} · CHAIN ID {CHAIN.id}
+            </span>
+            <span className="hidden h-3 w-px bg-white/15 sm:inline-block" aria-hidden="true" />
+            <span className="text-night-ink-soft">FIPS 203 · 204 · 205</span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-night-ink-soft">
+            <ShieldCheckIcon className="h-3.5 w-3.5 text-qtrust-300" aria-hidden="true" />
+            HASH-ONLY ATTESTATION
+          </span>
+        </div>
+      </div>
+
+      {/* Decorative 3% architectural QT watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -bottom-10 right-6 font-display text-[11rem] font-semibold leading-none tracking-tighter text-night-ink/[0.03]"
+      >
+        QT
+      </div>
+
+      <div className="relative mx-auto max-w-[88rem] px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))] lg:gap-10">
           <div className="max-w-sm">
             <Link
               href="/"

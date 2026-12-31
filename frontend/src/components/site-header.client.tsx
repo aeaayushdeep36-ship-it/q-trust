@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CHAIN } from "@/lib/config";
 import { API_DOCS_URL } from "@/lib/api";
 import { ArrowRightIcon, ArrowTopRightOnSquareIcon } from "@/app/icons";
@@ -114,12 +114,48 @@ function isActive(pathname: string, match: string | null): boolean {
 
 const docsHref = `${API_DOCS_URL.replace(/\/$/, "")}/docs`;
 
+/** Routes with a full-bleed dark hero directly beneath the sticky header. */
+const DARK_HERO_ROUTES = new Set([
+  "/",
+  "/pricing",
+  "/research",
+  "/why-now",
+  "/compare",
+  "/evidence",
+  "/developers",
+  "/demo",
+]);
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const hasDarkHero = DARK_HERO_ROUTES.has(pathname ?? "");
+
+  useEffect(() => {
+    if (!hasDarkHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [hasDarkHero]);
+
+  const isBleedingTop = hasDarkHero && !scrolled;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-night/90 backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-40 w-full border-b transition-[background-color,border-color] duration-300 ease-brand motion-reduce:transition-none ${
+        isBleedingTop
+          ? "border-transparent bg-night/25 backdrop-blur-md"
+          : "border-white/10 bg-night/90 backdrop-blur-xl"
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-quantum/50 to-transparent transition-opacity duration-300 motion-reduce:transition-none ${
+          isBleedingTop ? "opacity-0" : "opacity-100"
+        }`}
+      />
       <div className="mx-auto flex h-[4.25rem] max-w-[88rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
         {/* Left cluster: Logo (hover -> side panel trigger) + Website name + Search */}
         <div className="flex shrink-0 items-center gap-3">
@@ -143,6 +179,10 @@ export function SiteHeader() {
                 aria-label="Navigation sidebar"
                 className="fixed inset-y-0 left-0 z-50 flex h-full w-[86%] max-w-[19.5rem] flex-col border-r border-white/10 bg-night/95 p-5 shadow-2xl backdrop-blur-2xl focus:outline-none"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-quantum/65 via-quantum-soft/25 to-transparent"
+                />
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <Link
                     href="/"
@@ -181,9 +221,12 @@ export function SiteHeader() {
                   aria-label="Sidebar"
                   className="mt-4 flex flex-1 flex-col gap-4 overflow-y-auto pr-1"
                 >
-                  {sidebarGroups.map((group) => (
-                    <div key={group.heading} className="flex flex-col gap-0.5">
-                      <div className="px-3.5 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-night-ink-soft/75">
+                  {sidebarGroups.map((group, groupIdx) => (
+                    <div
+                      key={group.heading}
+                      className={`flex flex-col gap-0.5 ${groupIdx > 0 ? "border-t border-white/[0.08] pt-3.5" : ""}`}
+                    >
+                      <div className="px-3.5 pb-1 font-mono text-label font-semibold uppercase tracking-[0.18em] text-night-ink-soft">
                         {group.heading}
                       </div>
                       {group.items.map((item) => {
@@ -266,25 +309,31 @@ export function SiteHeader() {
           <CommandPaletteTrigger />
         </div>
 
-        {/* Center primary navigation: only Dashboard, Vendors, Demo, Pricing */}
+        {/* Center primary navigation: machined floating glass instrument pill (4 links) */}
         <nav
           aria-label="Primary"
-          className="hidden shrink-0 items-center gap-1 md:flex"
+          className="hidden shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md md:flex"
         >
           {topNavItems.map((item) => {
-            const active = isActive(pathname, item.match);
+            const active = isActive(pathname ?? "", item.match);
             return (
               <Link
                 key={item.label}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
+                className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
                   active
-                    ? "bg-white/10 text-white"
-                    : "text-night-ink-soft hover:bg-white/[0.08] hover:text-white"
+                    ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(103,232,249,0.28)]"
+                    : "text-night-ink-soft hover:bg-white/[0.07] hover:text-white"
                 }`}
               >
                 {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-3 bottom-[2px] h-[1.5px] rounded-full bg-quantum-soft transition-transform duration-200 motion-reduce:transition-none ${
+                    active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                  }`}
+                />
               </Link>
             );
           })}

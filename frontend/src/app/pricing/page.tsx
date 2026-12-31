@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
+import { PageHero } from "@/components/ui/page-hero";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -168,8 +169,8 @@ const FAQ = [
 function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <p
-      className={`text-micro font-semibold uppercase tracking-[0.28em] ${
-        dark ? "text-quantum-soft" : "text-muted-foreground"
+      className={`font-mono text-micro font-semibold uppercase tracking-[0.28em] ${
+        dark ? "text-quantum-soft" : "text-qtrust-800"
       }`}
     >
       {children}
@@ -178,65 +179,83 @@ function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?:
 }
 
 function TierCard({ tier }: { tier: Tier }) {
-  // `dark` is the featured flag. The paid design-partner tier reads primary:
-  // the dark slate block became a primary-washed card with bg-primary-family
-  // accents (pill, basis line, checkmarks, CTA) so "buy assurance" carries the
-  // brand action colour instead of the cyan instrument accent.
-  const dark = Boolean(tier.featured);
+  const isFlagship = Boolean(tier.featured);
   return (
     <article
-      className={`card-lift flex h-full flex-col border-b border-border p-6 sm:p-8 lg:border-b-0 ${
-        dark
-          ? "border-primary/30 bg-qtrust-50 text-foreground"
-          : "bg-canvas-raised/40 text-foreground lg:border-r lg:border-border"
+      className={`card-lift relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 sm:p-8 ${
+        isFlagship
+          ? "border-quantum/35 bg-night text-night-ink shadow-xl shadow-black/25"
+          : "border-border bg-canvas-raised text-foreground shadow-sm"
       }`}
     >
-      <div className="flex items-center justify-between">
+      {/* Top specular hairline */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px ${
+          isFlagship
+            ? "bg-gradient-to-r from-transparent via-quantum-soft/85 to-transparent"
+            : "bg-border"
+        }`}
+      />
+
+      <div className="flex items-center justify-between gap-3">
         <span
           className={`font-mono text-label font-semibold uppercase tracking-[0.2em] ${
-            dark ? "text-primary" : "text-muted-foreground"
+            isFlagship ? "text-quantum-soft" : "text-qtrust-800"
           }`}
         >
           {tier.number} / 03
         </span>
-        {dark ? (
-          <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-mono text-label font-semibold uppercase tracking-[0.16em] text-primary">
+        {isFlagship ? (
+          <span className="rounded-full border border-quantum/35 bg-night-raised px-2.5 py-1 font-mono text-label font-semibold uppercase tracking-[0.16em] text-quantum-soft">
             Flagship
           </span>
         ) : null}
       </div>
 
-      <h3 className="mt-8 text-2xl font-semibold tracking-[-0.04em]">{tier.name}</h3>
-      <p className={`mt-2 text-xs font-medium ${dark ? "text-primary" : "text-muted-foreground"}`}>
+      <h3 className="mt-8 font-display text-2xl font-semibold tracking-[-0.04em]">
+        {tier.name}
+      </h3>
+      <p
+        className={`mt-2 text-xs font-medium ${
+          isFlagship ? "text-quantum-soft" : "text-qtrust-800"
+        }`}
+      >
         {tier.audience}
       </p>
 
       <div className="mt-8">
-        <div className="text-[clamp(2.1rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.06em] tabular-nums">
+        <div className="font-display text-[clamp(2.1rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.06em] tabular-nums">
           {tier.price}
         </div>
         <div
           className={`mt-3 font-mono text-label font-semibold uppercase tracking-[0.16em] ${
-            dark ? "text-primary" : "text-muted-foreground"
+            isFlagship ? "text-night-ink-soft" : "text-muted-foreground"
           }`}
         >
           {tier.basis}
         </div>
-        <p className={`mt-4 text-sm leading-6 ${dark ? "text-foreground/80" : "text-muted-foreground"}`}>
+        <p
+          className={`mt-4 text-sm leading-6 ${
+            isFlagship ? "text-night-ink-soft" : "text-muted-foreground"
+          }`}
+        >
           {tier.detail}
         </p>
       </div>
 
       <ul
         className={`mt-8 space-y-3 border-t pt-7 text-sm leading-6 ${
-          dark ? "border-primary/20 text-foreground" : "border-border text-muted-foreground"
+          isFlagship
+            ? "border-night-edge text-night-ink"
+            : "border-border text-muted-foreground"
         }`}
       >
         {tier.features.map((feature) => (
           <li key={feature} className="flex gap-3">
             <CheckIcon
               className={`mt-1 h-3.5 w-3.5 shrink-0 ${
-                dark ? "text-primary" : "text-qtrust-700"
+                isFlagship ? "text-quantum-soft" : "text-qtrust-800"
               }`}
               aria-hidden="true"
             />
@@ -249,9 +268,9 @@ function TierCard({ tier }: { tier: Tier }) {
         <Link
           href={tier.cta.href}
           className={`group inline-flex w-full items-center justify-between gap-3 rounded-full px-5 py-3 text-sm font-semibold transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-            dark
-              ? "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary focus-visible:ring-offset-qtrust-50"
-              : "bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-foreground focus-visible:ring-offset-canvas"
+            isFlagship
+              ? "bg-quantum-soft text-night hover:bg-quantum focus-visible:ring-quantum-soft focus-visible:ring-offset-night"
+              : "bg-qtrust-800 text-white hover:bg-qtrust-900 focus-visible:ring-qtrust-800 focus-visible:ring-offset-canvas-raised"
           }`}
         >
           {tier.cta.label}
@@ -262,17 +281,17 @@ function TierCard({ tier }: { tier: Tier }) {
         </Link>
         <Link
           href={tier.secondary.href}
-          className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 transition focus-visible:outline-none focus-visible:ring-2 ${
-            dark
-              ? "text-foreground decoration-primary/30 hover:text-primary focus-visible:ring-primary"
-              : "text-muted-foreground decoration-border hover:text-foreground focus-visible:ring-foreground"
+          className={`mt-4 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
+            isFlagship
+              ? "text-night-ink-soft decoration-night-edge hover:text-quantum-soft hover:decoration-quantum-soft focus-visible:ring-quantum-soft"
+              : "text-qtrust-800 decoration-qtrust-800/35 hover:text-qtrust-900 hover:decoration-qtrust-800 focus-visible:ring-qtrust-800"
           }`}
         >
           {tier.secondary.label}
         </Link>
         <p
           className={`mt-5 text-micro leading-5 ${
-            dark ? "text-primary" : "text-muted-foreground"
+            isFlagship ? "text-night-ink-soft" : "text-muted-foreground"
           }`}
         >
           {tier.note}
@@ -287,77 +306,61 @@ export default function PricingPage() {
     <div className="bg-canvas text-foreground">
       <ScrollProgress />
       <main>
-        <section aria-labelledby="pricing-heading" className="relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_70%_at_30%_0%,black,transparent)]"
-          />
-          <div className="hero-enter relative mx-auto max-w-[88rem] px-5 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-24 lg:px-12 lg:pt-28">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-foreground" aria-hidden="true" />
-              <Eyebrow>Plans · October 2026</Eyebrow>
-            </div>
-            <h1
-              id="pricing-heading"
-              className="mt-8 max-w-5xl text-[clamp(2.6rem,7vw,7rem)] font-semibold leading-[0.88] tracking-[-0.07em]"
-            >
+        <PageHero
+          tone="night"
+          eyebrow="Plans · October 2026"
+          title={
+            <>
               Buy the proof,{" "}
               <br />
-              <span className="text-qtrust-700">not another dashboard.</span>
-            </h1>
-            <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end lg:gap-20">
-              <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                Discovery is commoditising. The layer above it is not: an independent
-                analysis of whether a readiness score can discriminate at all, and a
-                certificate a counterparty can verify without trusting you — or us.
-              </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground lg:justify-end">
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-qtrust-600" aria-hidden="true" />
-                  Free tier: MIT
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-qtrust-600" aria-hidden="true" />
-                  Paid tiers: design partners
+              <span className="text-quantum-soft">not another dashboard.</span>
+            </>
+          }
+          subtitle="Discovery is commoditising. The layer above it is not: an independent analysis of whether a readiness score can discriminate at all, and a certificate a counterparty can verify without trusting you — or us."
+          badges={[
+            { label: "Free tier: MIT", tone: "quantum" },
+            { label: "Paid tiers: design partners", tone: "neutral" },
+          ]}
+          aside={
+            <div className="overflow-hidden rounded-2xl border border-night-edge bg-night-raised p-5 text-night-ink shadow-lg shadow-black/30">
+              <div className="flex items-center justify-between gap-3 border-b border-night-edge pb-3">
+                <span className="inline-flex items-center gap-2 font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
+                  <span className="h-1.5 w-1.5 rounded-full bg-quantum-soft" aria-hidden="true" />
+                  STATUS // OCTOBER 2026 MODEL
                 </span>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section aria-label="Pricing status" className="border-y border-border bg-canvas-raised/60">
-          <div className="mx-auto flex max-w-[88rem] flex-col gap-4 px-5 py-5 sm:flex-row sm:items-start sm:gap-8 sm:px-8 lg:px-12">
-            <span className="shrink-0 font-mono text-label font-semibold uppercase tracking-[0.2em] text-foreground">
-              Status
-            </span>
-            <p className="max-w-4xl text-xs leading-6 text-muted-foreground">
-              <strong className="font-semibold text-foreground">
-                No organisation pays for Q-Trust yet.
-              </strong>{" "}
-              The figures below are published targets from our October 2026 model,
-              not validated market prices. We would rather label a target honestly
-              than dress it up as traction. Design partners receive a discount in
-              exchange for feedback and blinded labels — the corpus that makes the
-              ceiling analysis credible for their sector.{" "}
+              <p className="mt-3.5 text-xs leading-6 text-night-ink-soft">
+                <strong className="font-semibold text-night-ink">
+                  No organisation pays for Q-Trust yet.
+                </strong>{" "}
+                The figures below are published targets from our October 2026 model,
+                not validated market prices. We would rather label a target honestly
+                than dress it up as traction. Design partners receive a discount in
+                exchange for feedback and blinded labels — the corpus that makes the
+                ceiling analysis credible for their sector.
+              </p>
               <Link
                 href="#faq"
-                className="font-semibold text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                className="mt-4 inline-flex items-center gap-1.5 font-mono text-label font-semibold uppercase tracking-[0.16em] text-quantum-soft underline decoration-quantum-soft/40 underline-offset-4 transition motion-reduce:transition-none hover:text-night-ink hover:decoration-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Read the terms
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-              .
-            </p>
-          </div>
-        </section>
+            </div>
+          }
+        />
 
-        <section aria-labelledby="tiers-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <section
+          aria-labelledby="tiers-heading"
+          className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
+        >
           <Reveal variant="rise">
             <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div>
                 <Eyebrow>The schedule</Eyebrow>
                 <h2
                   id="tiers-heading"
-                  className="mt-5 max-w-xl text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
+                  className="mt-5 max-w-xl font-display text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
                 >
                   Three ways to buy assurance.
                 </h2>
@@ -369,7 +372,7 @@ export default function PricingPage() {
             </div>
           </Reveal>
 
-          <div data-reveal-group className="grid border-t border-foreground lg:grid-cols-3 lg:border-b">
+          <div data-reveal-group className="grid gap-5 lg:grid-cols-3">
             {TIERS.map((tier) => (
               <Reveal key={tier.name} variant="rise" className="h-full">
                 <TierCard tier={tier} />
@@ -378,14 +381,17 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="oem-heading" className="mx-auto max-w-[88rem] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24">
+        <section
+          aria-labelledby="oem-heading"
+          className="mx-auto max-w-[88rem] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24"
+        >
           <Reveal variant="rise">
-            <div className="grid gap-8 border-y border-border py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-center lg:gap-16">
+            <div className="grid gap-8 rounded-2xl border border-qtrust-300/60 bg-qtrust-50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-center lg:gap-16 lg:p-10">
               <div>
                 <Eyebrow>OEM + licensing</Eyebrow>
                 <h2
                   id="oem-heading"
-                  className="mt-5 max-w-2xl text-3xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-4xl"
+                  className="mt-5 max-w-2xl font-display text-3xl font-semibold leading-[0.98] tracking-[-0.05em] text-foreground sm:text-4xl"
                 >
                   Selling readiness? Licence the validity layer.
                 </h2>
@@ -397,14 +403,16 @@ export default function PricingPage() {
                   not a projection.
                 </p>
               </div>
-              <div className="lg:border-l lg:border-border lg:pl-10">
-                <div className="text-3xl font-semibold tracking-[-0.05em]">from $250k</div>
-                <div className="mt-2 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <div className="lg:border-l lg:border-qtrust-300/60 lg:pl-10">
+                <div className="font-display text-3xl font-semibold tracking-[-0.05em] tabular-nums text-foreground">
+                  from $250k
+                </div>
+                <div className="mt-2 font-mono text-label font-semibold uppercase tracking-[0.16em] text-qtrust-800">
                   Per year · plus per-certificate royalty
                 </div>
                 <a
                   href={mailto("Q-Trust — OEM licence discussion")}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background transition hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-qtrust-800 px-5 py-3 text-sm font-semibold text-white transition motion-reduce:transition-none hover:bg-qtrust-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-qtrust-50"
                 >
                   Discuss a licence <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -424,7 +432,7 @@ export default function PricingPage() {
                   <Eyebrow dark>The open layer</Eyebrow>
                   <h2
                     id="free-heading"
-                    className="mt-6 max-w-3xl text-4xl font-semibold leading-[0.92] tracking-[-0.06em] sm:text-6xl"
+                    className="mt-6 max-w-3xl font-display text-4xl font-semibold leading-[0.92] tracking-[-0.06em] sm:text-6xl"
                   >
                     We do not charge{" "}
                     <br />
@@ -439,21 +447,26 @@ export default function PricingPage() {
               </div>
             </Reveal>
 
-            <div data-reveal-group className="mt-14 grid border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              data-reveal-group
+              className="mt-14 grid border-t border-night-edge sm:grid-cols-2 lg:grid-cols-4"
+            >
               {FREE_INCLUDES.map((item, index) => (
                 <Reveal key={item.number} variant="rise" className="h-full">
                   <div
-                    className={`flex h-full flex-col border-b border-white/15 py-7 sm:px-6 lg:border-b-0 lg:py-8 ${
-                      index > 0 ? "lg:border-l lg:border-white/15" : ""
+                    className={`flex h-full flex-col border-b border-night-edge py-7 sm:px-6 lg:border-b-0 lg:py-8 ${
+                      index > 0 ? "lg:border-l lg:border-night-edge" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
+                      <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
                         {item.number}
                       </span>
                       <ShieldCheckIcon className="h-4 w-4 text-quantum-soft" aria-hidden="true" />
                     </div>
-                    <h3 className="mt-8 text-lg font-semibold tracking-[-0.03em]">{item.title}</h3>
+                    <h3 className="mt-8 text-lg font-semibold tracking-[-0.03em] text-night-ink">
+                      {item.title}
+                    </h3>
                     <p className="mt-3 text-xs leading-6 text-night-ink-soft">{item.copy}</p>
                   </div>
                 </Reveal>
@@ -463,25 +476,25 @@ export default function PricingPage() {
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold">
               <Link
                 href="/v"
-                className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition motion-reduce:transition-none hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Verify a record <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/certify"
-                className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition motion-reduce:transition-none hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Verify a bundle <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/scanner"
-                className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition motion-reduce:transition-none hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Run the scanner <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/developers"
-                className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition motion-reduce:transition-none hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Build with the verifier <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -489,14 +502,17 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="principles-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+        <section
+          aria-labelledby="principles-heading"
+          className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+        >
           <Reveal variant="rise">
             <div className="flex flex-col justify-between gap-5 border-t border-border pt-6 lg:flex-row lg:items-end">
               <div>
                 <Eyebrow>How we price</Eyebrow>
                 <h2
                   id="principles-heading"
-                  className="mt-5 max-w-2xl text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
+                  className="mt-5 max-w-2xl font-display text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
                 >
                   Three decisions behind the numbers.
                 </h2>
@@ -507,23 +523,25 @@ export default function PricingPage() {
               </p>
             </div>
           </Reveal>
-          <div data-reveal-group className="mt-12 grid gap-3 sm:grid-cols-3">
+          <div data-reveal-group className="mt-12 grid gap-4 sm:grid-cols-3">
             {PRINCIPLES.map((principle) => (
               <Reveal key={principle.number} variant="rise" className="h-full">
-                <article className="flex h-full min-h-[17rem] flex-col justify-between border-t border-border pt-5">
+                <article className="flex h-full min-h-[17rem] flex-col justify-between rounded-2xl border border-border bg-canvas-raised p-6 shadow-sm">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-muted-foreground">
+                      <span className="font-mono text-xs font-semibold text-qtrust-800">
                         {principle.number}
                       </span>
                       <span className="font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                         Pricing rule
                       </span>
                     </div>
-                    <h3 className="mt-12 text-xl font-semibold tracking-[-0.035em]">
+                    <h3 className="mt-10 font-display text-xl font-semibold tracking-[-0.035em] text-foreground">
                       {principle.title}
                     </h3>
-                    <p className="mt-4 text-sm leading-6 text-muted-foreground">{principle.copy}</p>
+                    <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                      {principle.copy}
+                    </p>
                   </div>
                   <span className="mt-8 block h-px w-full bg-border" aria-hidden="true" />
                 </article>
@@ -532,7 +550,7 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section id="faq" aria-labelledby="faq-heading" className="border-t border-border bg-canvas-raised/50">
+        <section id="faq" aria-labelledby="faq-heading" className="border-t border-border bg-canvas-raised">
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-20">
               <div>
@@ -540,7 +558,7 @@ export default function PricingPage() {
                   <Eyebrow>Questions</Eyebrow>
                   <h2
                     id="faq-heading"
-                    className="mt-5 text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
+                    className="mt-5 font-display text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
                   >
                     The terms, plainly.
                   </h2>
@@ -551,7 +569,7 @@ export default function PricingPage() {
                   </p>
                   <a
                     href={mailto("Q-Trust — pricing question")}
-                    className="mt-8 inline-flex items-center gap-2 text-sm font-semibold underline decoration-border underline-offset-8 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                    className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-qtrust-800 underline decoration-qtrust-800/35 underline-offset-8 transition motion-reduce:transition-none hover:text-qtrust-900 hover:decoration-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800"
                   >
                     Email a question <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </a>
@@ -560,12 +578,12 @@ export default function PricingPage() {
               <div className="border-t border-border">
                 {FAQ.map((item) => (
                   <details key={item.q} className="group border-b border-border">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground [&::-webkit-details-marker]:hidden">
-                      <span className="text-base font-semibold tracking-[-0.02em] sm:text-lg">
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 [&::-webkit-details-marker]:hidden">
+                      <span className="text-base font-semibold tracking-[-0.02em] text-foreground sm:text-lg">
                         {item.q}
                       </span>
                       <PlusIcon
-                        className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-qtrust-800 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
                         aria-hidden="true"
                       />
                     </summary>
@@ -579,42 +597,55 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="closing-heading" className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
+        <section
+          aria-labelledby="closing-heading"
+          className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+        >
           <Reveal variant="rise">
-            <div className="flex flex-col justify-between gap-10 border-t border-foreground pt-7 lg:flex-row lg:items-end">
-              <div>
-                <Eyebrow>Start where you are</Eyebrow>
-                <h2
-                  id="closing-heading"
-                  className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,6rem)] font-semibold leading-[0.9] tracking-[-0.07em]"
-                >
-                  Run the free scan.{" "}
-                  <br />
-                  <span className="text-qtrust-700">Buy the proof when you need it.</span>
-                </h2>
-                <p className="mt-7 max-w-xl text-sm leading-7 text-muted-foreground">
-                  If you only need to know what you run, the open tier is enough. If
-                  someone outside your organisation has to believe the result, that
-                  is the part we do.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3 lg:pb-2">
-                <Link
-                  href="/scanner"
-                  className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-3.5 text-sm font-semibold text-background transition hover:-translate-y-0.5 hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Run the scanner
-                  <ArrowRightIcon
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
-                <a
-                  href={mailto("Q-Trust design partnership")}
-                  className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Talk about a design partnership
-                </a>
+            <div className="relative overflow-hidden rounded-3xl border border-night-edge bg-night px-6 py-12 text-night-ink shadow-xl shadow-black/25 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
+              <div
+                className="hero-grid pointer-events-none absolute inset-0 opacity-40"
+                aria-hidden="true"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/70 to-transparent"
+              />
+              <div className="relative flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
+                <div>
+                  <Eyebrow dark>Start where you are</Eyebrow>
+                  <h2
+                    id="closing-heading"
+                    className="mt-6 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,5.25rem)] font-semibold leading-[0.9] tracking-[-0.07em] text-night-ink"
+                  >
+                    Run the free scan.{" "}
+                    <br />
+                    <span className="text-quantum-soft">Buy the proof when you need it.</span>
+                  </h2>
+                  <p className="mt-7 max-w-xl text-sm leading-7 text-night-ink-soft">
+                    If you only need to know what you run, the open tier is enough. If
+                    someone outside your organisation has to believe the result, that
+                    is the part we do.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 lg:pb-2">
+                  <Link
+                    href="/scanner"
+                    className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  >
+                    Run the scanner
+                    <ArrowRightIcon
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                  <a
+                    href={mailto("Q-Trust design partnership")}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold text-night-ink transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  >
+                    Talk about a design partnership
+                  </a>
+                </div>
               </div>
             </div>
           </Reveal>

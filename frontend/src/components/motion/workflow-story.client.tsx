@@ -1,16 +1,12 @@
 "use client";
 
 /**
- * The "operating loop" workflow story — the moved `WorkflowSection` from the
- * landing page, now a client component so GSAP can layer on what CSS cannot
- * express: the vertical rail scrubbed by scroll position, and per-step node
- * activation as each article crosses into view.
+ * The "operating loop" workflow story — 2-column sticky editorial spine +
+ * elevated obsidian Dossier Cards.
  *
- * Division of labour (mirrors `lib/motion.ts`): `Reveal` stays the entrance
- * system for every element; GSAP only drives the rail scale and the node-chip
- * state flip, inside a `matchMedia` context scoped to desktop and
- * no-preference motion. Reduced-motion and mobile visitors get the static
- * token-styled layout, unchanged.
+ * Contract (`workflow-story.test.tsx`):
+ * - `<div ref={railRef} aria-hidden="true">` MUST be the first `div[aria-hidden='true']`
+ *   in the section and MUST NOT receive an inline `style` under reduced motion.
  */
 import { useEffect, useRef } from "react";
 import { BeakerIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
@@ -21,9 +17,30 @@ type Gsap = Awaited<ReturnType<typeof loadGsap>>["gsap"];
 type KillableTrigger = { kill: () => void };
 
 const steps = [
-  { number: "01", label: "Scan", title: "See what you actually run.", copy: "Collect a cryptographic inventory from code, dependencies, endpoints, binaries, and configs. Export CycloneDX or SARIF for the tools you already use.", meta: "12+ source languages / 10+ manifest formats", icon: BeakerIcon },
-  { number: "02", label: "Plan", title: "Turn exposure into a sequence.", copy: "Score the estate against migration policy, compliance frameworks, and business context. Get an ordered plan instead of another undifferentiated list.", meta: "NIST / CNSA / GNN-ranked", icon: CpuChipIcon },
-  { number: "03", label: "Attest", title: "Make progress portable.", copy: "Anchor evidence hashes, migration steps, and vendor claims to Base. Anyone with the asset ID can independently verify the record.", meta: "EIP-712 / UUPS / hash-only", icon: ShieldCheckIcon },
+  {
+    number: "01",
+    label: "Scan",
+    title: "See what you actually run.",
+    copy: "Collect a cryptographic inventory from code, dependencies, endpoints, binaries, and configs. Export CycloneDX or SARIF for the tools you already use.",
+    meta: "12+ source languages / 10+ manifest formats",
+    icon: BeakerIcon,
+  },
+  {
+    number: "02",
+    label: "Plan",
+    title: "Turn exposure into a sequence.",
+    copy: "Score the estate against migration policy, compliance frameworks, and business context. Get an ordered plan instead of another undifferentiated list.",
+    meta: "NIST / CNSA / GNN-ranked",
+    icon: CpuChipIcon,
+  },
+  {
+    number: "03",
+    label: "Attest",
+    title: "Make progress portable.",
+    copy: "Anchor evidence hashes, migration steps, and vendor claims to Base. Anyone with the asset ID can independently verify the record.",
+    meta: "EIP-712 / UUPS / hash-only",
+    icon: ShieldCheckIcon,
+  },
 ];
 
 export function WorkflowStory() {
@@ -45,7 +62,6 @@ export function WorkflowStory() {
         mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
           const triggers: KillableTrigger[] = [];
 
-          // The rail draws itself downward as the story scrolls past.
           const rail = railRef.current;
           const wrap = stepsWrapRef.current;
           if (rail && wrap) {
@@ -62,11 +78,6 @@ export function WorkflowStory() {
             if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
           }
 
-          // Each numbered node lights up when its step enters the reading zone.
-          // GSAP animates plain values, so the colors are hex literals — they
-          // are token-locked, not drift:
-          // #67e8f9 = --color-quantum-soft; #020617 = --color-night;
-          // rgba(103,232,249,0.9) = quantum-soft at 90% (the node border tint).
           articleRefs.current.forEach((article, index) => {
             const node = nodeRefs.current[index];
             if (!article || !node) return;
@@ -85,67 +96,107 @@ export function WorkflowStory() {
           };
         });
       } catch {
-        // GSAP failed to load (rejected dynamic import, blocked chunk): the
-        // static token-styled layout — already the no-JS state — is the
-        // fallback. Fail silent, like smooth-scroll.client.tsx.
+        // Static token-styled layout is the no-JS / fallback state.
       }
     })();
 
     return () => {
       cancelled = true;
-      // Reverting the context reverts inline styles and kills any
-      // ScrollTrigger the cleanup above did not already reach.
       mm?.revert();
     };
   }, []);
 
   return (
-    <section id="workflow" className="bg-night text-night-ink" aria-labelledby="workflow-heading">
+    <section id="workflow" className="border-t border-night-edge bg-night text-night-ink" aria-labelledby="workflow-heading">
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
-        <Reveal>
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-quantum-soft">The operating loop</p>
-            <h2 id="workflow-heading" className="mt-6 text-4xl font-semibold leading-[0.93] tracking-[-0.06em] sm:text-6xl">
-              Less theatre.<br />
-              <span className="text-night-ink-soft">More traceability.</span>
-            </h2>
-          </div>
-        </Reveal>
-        <div className="relative mt-16" ref={stepsWrapRef}>
-          <div
-            ref={railRef}
-            className="absolute left-[1.05rem] top-8 hidden h-[calc(100%-4rem)] w-px bg-gradient-to-b from-quantum-soft via-qtrust-400 to-qtrust-300 opacity-50 lg:block"
-            aria-hidden="true"
-          />
-          {steps.map((step, index) => (
-            <Reveal key={step.number} delay={index * 100}>
-              <article
-                ref={(el) => { articleRefs.current[index] = el; }}
-                className="relative grid gap-7 border-t border-white/15 py-9 lg:grid-cols-[7rem_1fr_0.9fr] lg:gap-10 lg:py-12"
-              >
-                <div className="flex items-start gap-5 lg:block">
-                  <div
-                    ref={(el) => { nodeRefs.current[index] = el; }}
-                    className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-quantum-soft/50 bg-night text-[10px] font-bold text-quantum-soft"
-                  >
-                    {step.number}
-                  </div>
-                  <div className="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.2em] text-night-ink-soft lg:block">{step.label}</div>
-                </div>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <step.icon className="h-5 w-5 text-quantum-soft" aria-hidden="true" />
-                    <h3 className="text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">{step.title}</h3>
-                  </div>
-                  <p className="mt-4 max-w-xl text-sm leading-7 text-night-ink-soft">{step.copy}</p>
-                </div>
-                <div className="flex items-end justify-between gap-5 border-l border-white/10 pl-5 lg:flex-col lg:justify-center">
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-night-ink-soft">{step.meta}</div>
-                  <span className="text-xs font-semibold text-quantum-soft">0{index + 1} / 03</span>
-                </div>
-              </article>
+        <div className="grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-16">
+          {/* Left Sticky Editorial Spine */}
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Reveal>
+              <p className="eyebrow-rule font-mono text-micro font-bold uppercase tracking-[0.26em] text-quantum-soft">
+                The operating loop
+              </p>
+              <h2 id="workflow-heading" className="mt-6 text-4xl font-semibold leading-[0.94] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
+                Less theatre.<br />
+                <span className="text-night-ink-soft">More traceability.</span>
+              </h2>
+              <p className="mt-6 max-w-sm text-sm leading-7 text-night-ink-soft">
+                Three deterministic stages connect source-level discovery to independently verifiable on-chain proof.
+              </p>
             </Reveal>
-          ))}
+
+            <ol className="mt-10 hidden space-y-4 border-l border-white/15 pl-5 lg:block" aria-hidden="true">
+              {[
+                { numeral: "I", stage: "Discovery" },
+                { numeral: "II", stage: "Sequencing" },
+                { numeral: "III", stage: "Anchoring" },
+              ].map((item) => (
+                <li key={item.numeral} className="flex items-center gap-3 font-mono text-xs">
+                  <span className="text-quantum-soft">{item.numeral}</span>
+                  <span className="uppercase tracking-[0.18em] text-night-ink-soft">{item.stage}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Right Elevated Dossier Cards + Scrubbed Rail */}
+          <div className="relative space-y-6 pl-0 lg:pl-12" ref={stepsWrapRef}>
+            {/* Rail MUST be the first div[aria-hidden="true"] with zero inline style under reduced motion */}
+            <div
+              ref={railRef}
+              className="absolute bottom-8 left-4 top-8 hidden w-px bg-gradient-to-b from-quantum-soft via-qtrust-400 to-qtrust-300 opacity-60 lg:block"
+              aria-hidden="true"
+            />
+            {steps.map((step, index) => (
+              <Reveal key={step.number} delay={index * 100}>
+                <article
+                  ref={(el) => {
+                    articleRefs.current[index] = el;
+                  }}
+                  className="relative overflow-hidden rounded-2xl border border-night-edge bg-night-raised p-6 shadow-xl sm:p-8"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/55 to-transparent"
+                  />
+
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        ref={(el) => {
+                          nodeRefs.current[index] = el;
+                        }}
+                        className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-quantum-soft/50 bg-night font-mono text-label font-bold text-quantum-soft"
+                      >
+                        {step.number}
+                      </div>
+                      <span className="font-mono text-label font-bold uppercase tracking-[0.22em] text-night-ink-soft">
+                        {step.label}
+                      </span>
+                    </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-night-edge bg-night text-quantum-soft">
+                      <step.icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <h3 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-night-ink sm:text-3xl">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 max-w-xl text-sm leading-7 text-night-ink-soft">{step.copy}</p>
+
+                  {/* Machine-readable bottom spec bar */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 font-mono">
+                    <span className="text-label font-semibold uppercase tracking-[0.16em] text-night-ink-soft">
+                      {step.meta}
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums text-quantum-soft">
+                      0{index + 1} / 03
+                    </span>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -13,6 +13,12 @@ const buttonVariants = cva(
           "border border-border bg-white text-muted-foreground hover:border-qtrust-500 hover:text-qtrust-700",
         ghost: "text-muted-foreground hover:bg-neutral-surface",
         destructive: "bg-destructive text-white hover:bg-danger-deep",
+        quantum:
+          "bg-quantum-soft text-night font-semibold hover:bg-quantum focus-visible:ring-quantum-soft focus-visible:ring-offset-night shadow-[0_1px_12px_rgba(103,232,249,0.22)]",
+        "night-outline":
+          "border border-white/15 bg-night-raised text-white hover:border-quantum/50 hover:bg-night-primary-surface focus-visible:ring-quantum-soft focus-visible:ring-offset-night",
+        subtle:
+          "border border-qtrust-300/60 bg-qtrust-50 text-qtrust-800 hover:border-qtrust-600/50 hover:bg-qtrust-100/70",
       },
       size: {
         sm: "h-8 px-3 text-xs",

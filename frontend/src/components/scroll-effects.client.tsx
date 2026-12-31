@@ -21,8 +21,9 @@ const getReducedMotionServerSnapshot = () => false;
  */
 export type RevealVariant = "blur" | "rise" | "scale" | "slide-left";
 
-/** Stagger step applied to Reveal children inside a `data-reveal-group`. */
-const GROUP_STAGGER_MS = 90;
+/** Stagger step applied to Reveal children inside a `data-reveal-group` (capped at 360ms). */
+const GROUP_STAGGER_MS = 65;
+const MAX_GROUP_STAGGER_MS = 360;
 
 interface RevealProps {
   children: ReactNode;
@@ -34,12 +35,12 @@ interface RevealProps {
 
 const VARIANT_CLASS: Record<RevealVariant, string> = {
   blur: "",
-  rise: "reveal-rise",
+  rise: "",
   scale: "reveal-scale",
   "slide-left": "reveal-slide-left",
 };
 
-export function Reveal({ children, className = "", delay = 0, once = true, variant = "blur" }: RevealProps) {
+export function Reveal({ children, className = "", delay = 0, once = true, variant = "rise" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useSyncExternalStore(
     subscribeReducedMotion,
@@ -60,7 +61,7 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
     const group = element.closest<HTMLElement>("[data-reveal-group]");
     if (group) {
       const index = Array.from(group.querySelectorAll(":scope > .reveal")).indexOf(element);
-      if (index > 0) setStaggerOffset(index * GROUP_STAGGER_MS);
+      if (index > 0) setStaggerOffset(Math.min(index * GROUP_STAGGER_MS, MAX_GROUP_STAGGER_MS));
     }
 
     const observer = new IntersectionObserver(

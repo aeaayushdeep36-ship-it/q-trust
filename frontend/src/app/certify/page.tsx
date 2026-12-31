@@ -6,7 +6,8 @@ import {
   type CertificationPolicySummary,
   type PlatformIssuerIdentity,
 } from "@/components/certification-verifier.client";
-import { Reveal } from "@/components/scroll-effects.client";
+import { CodeBlock } from "@/components/ui/code-block";
+import { PageHero } from "@/components/ui/page-hero";
 import { SectionHeading } from "@/components/ui/panel";
 import { apiGetJson } from "@/lib/api";
 
@@ -74,53 +75,50 @@ export default async function CertifyPage() {
 
   return (
     <main className="flex-1 bg-canvas text-foreground">
-      {/* Page header — the unified app-layer treatment: mono eyebrow, display
-          title, muted lede, hairline rule. Same pattern as /scanner and /v. */}
-      <header className="border-b border-border bg-canvas">
-        <div className="hero-enter mx-auto max-w-[86rem] px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:px-12">
-          <p className="flex items-center gap-3 font-mono text-micro font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            <span className="h-px w-10 bg-qtrust-600" aria-hidden="true" />
-            Q-Trust certification
-          </p>
-          <h1 className="mt-5 max-w-3xl font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
-            Verify a certification bundle.
-          </h1>
-          <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            A certification bundle is a signed snapshot of an organisation&apos;s
-            assurance state: the evidence that existed at a block, committed to a
-            Merkle root, under a policy verdict and a validity window. The checks
-            below run with no account and no network access.
-          </p>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Looking for an on-chain attestation instead?{" "}
-            <Link
-              href="/v"
-              className="inline-flex items-center gap-1 font-medium text-qtrust-600 underline decoration-qtrust-600/40 underline-offset-4 transition hover:decoration-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
-            >
-              Verify by asset ID
-              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </p>
-        </div>
-      </header>
+      <PageHero
+        tone="canvas"
+        compact
+        eyebrow="Q-Trust certification"
+        title="Verify a certification bundle."
+        subtitle="A certification bundle is a signed snapshot of an organisation's assurance state: the evidence that existed at a block, committed to a Merkle root, under a policy verdict and a validity window. The checks below run with no account and no network access."
+      >
+        <p className="mt-4 text-xs text-muted-foreground">
+          Looking for an on-chain attestation instead?{" "}
+          <Link
+            href="/v"
+            className="inline-flex items-center gap-1 font-medium text-qtrust-800 underline decoration-qtrust-800/60 underline-offset-4 transition hover:text-qtrust-900 hover:decoration-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none"
+          >
+            Verify by asset ID
+            <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </p>
+      </PageHero>
 
       <div className="mx-auto max-w-[86rem] px-5 py-10 sm:px-8 lg:px-12">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
-          <Reveal variant="rise">
-            <SectionHeading as="h2" id="verifier-heading" className="mb-3">
-              Check a bundle
+          <section
+            aria-labelledby="verifier-heading"
+            className="rounded-2xl border border-border bg-canvas-raised p-6"
+          >
+            <SectionHeading as="h2" id="verifier-heading" className="mb-4 text-qtrust-800">
+              01 · CHECK A BUNDLE
             </SectionHeading>
             <CertificationVerifier platformIssuer={platformIssuer} />
-          </Reveal>
+          </section>
 
-          <aside className="space-y-8 panel-in">
-            <section aria-labelledby="what-is-checked">
-              <SectionHeading id="what-is-checked">What the checks prove</SectionHeading>
+          <aside className="space-y-6">
+            <section
+              aria-labelledby="what-is-checked"
+              className="rounded-2xl border border-border bg-canvas-raised p-5"
+            >
+              <SectionHeading id="what-is-checked" className="text-qtrust-800">
+                02 · WHAT THE CHECKS PROVE
+              </SectionHeading>
               <ul className="mt-3 space-y-3">
                 {WHAT_IS_CHECKED.map((item) => (
                   <li
                     key={item}
-                    className="border-l-2 border-qtrust-600/30 pl-3 text-micro leading-5 text-muted-foreground"
+                    className="border-l-2 border-qtrust-800/40 pl-3 text-micro leading-5 text-muted-foreground"
                   >
                     {item}
                   </li>
@@ -128,15 +126,25 @@ export default async function CertifyPage() {
               </ul>
             </section>
 
-            <section aria-labelledby="not-proven">
-              <SectionHeading id="not-proven">What they do not prove</SectionHeading>
+            <section
+              aria-labelledby="not-proven"
+              className="rounded-2xl border border-warning-border bg-canvas-raised p-5"
+            >
+              <SectionHeading id="not-proven" className="text-qtrust-800">
+                03 · WHAT THEY DO NOT PROVE
+              </SectionHeading>
               <p className="mt-3 border-l-2 border-warning-border pl-3 text-micro leading-5 text-muted-foreground">
                 {WHAT_IS_NOT_PROVEN}
               </p>
             </section>
 
-            <section aria-labelledby="policies-heading">
-              <SectionHeading id="policies-heading">Admission policies</SectionHeading>
+            <section
+              aria-labelledby="policies-heading"
+              className="rounded-2xl border border-border bg-canvas-raised p-5"
+            >
+              <SectionHeading id="policies-heading" className="text-qtrust-800">
+                04 · ADMISSION POLICIES
+              </SectionHeading>
               {policies.length > 0 ? (
                 <dl className="mt-3 space-y-4">
                   {policies.map((policy) => (
@@ -159,19 +167,27 @@ export default async function CertifyPage() {
               )}
             </section>
 
-            <section aria-labelledby="cli-heading">
-              <SectionHeading id="cli-heading">Verify without this page</SectionHeading>
+            <section
+              aria-labelledby="cli-heading"
+              className="rounded-2xl border border-border bg-canvas-raised p-5"
+            >
+              <SectionHeading id="cli-heading" className="text-qtrust-800">
+                05 · OFFLINE PYTHON SDK
+              </SectionHeading>
               <p className="mt-3 text-micro leading-5 text-muted-foreground">
                 The bundle is verifiable by anyone with the schema and the issuer
                 key — the Python SDK ships that verifier, and the signature does
                 not depend on Q-Trust infrastructure staying online.
               </p>
-              <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-xl border border-night-edge bg-night p-3 font-mono text-micro leading-5 text-night-ink-soft">
+              <CodeBlock
+                label="Offline Python SDK bundle verification example"
+                className="mt-3 overflow-x-auto rounded-xl border border-night-edge bg-night p-4 font-mono text-micro leading-5 text-night-ink"
+              >
                 <code>{`from qtrust import verify_bundle_file
 
 result = verify_bundle_file("bundle.json")
 assert result.valid`}</code>
-              </pre>
+              </CodeBlock>
             </section>
           </aside>
         </div>

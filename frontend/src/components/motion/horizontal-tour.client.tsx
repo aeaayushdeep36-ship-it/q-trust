@@ -1,21 +1,8 @@
 "use client";
 
 /**
- * Pinned horizontal scroll tour (B9) for the /demo 7-clip feature tour.
- *
- * Division of labour: on desktop with motion allowed
- * (`gsap.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)")`)
- * the section pins and the track translates horizontally, scrub 0.6, driven by
- * loadGsap(). The pinned layout is added via the `tour-live` class only inside
- * that matchMedia context — it is presentation-only.
- *
- * Mobile, no-JS, and reduced-motion visitors get the same clips in a plain CSS
- * grid (the markup's default), no transforms, no pin — the component never
- * hides or duplicates content between presentations.
- *
- * The progress bar and slide counter are decorative (aria-hidden) and are
- * written via refs from the ScrollTrigger callback — no re-renders while
- * scrubbing.
+ * Pinned horizontal scroll tour (B9) for the /demo 7-clip feature tour —
+ * upgraded with numbered filmstrip cards and an elevated floating pill HUD.
  */
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
@@ -34,7 +21,6 @@ export interface TourClip {
 
 interface HorizontalTourProps {
   clips: TourClip[];
-  /** Section heading copy, passed through verbatim from the server shell. */
   heading: ReactNode;
 }
 
@@ -94,15 +80,12 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
           };
         });
       } catch {
-        // GSAP failed to load: the static grid — already the no-JS state — is
-        // the fallback. Fail silent, per lib/motion.ts convention.
+        // Static grid is the no-JS / fallback state.
       }
     })();
 
     return () => {
       cancelled = true;
-      // Reverting the context kills the ScrollTrigger and reverts inline
-      // styles; the tour-live class is removed by the context cleanup above.
       mm?.revert();
     };
   }, [clips.length]);
@@ -110,14 +93,14 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
   return (
     <section
       ref={sectionRef}
-      className="border-t border-night-edge bg-canvas text-foreground"
+      className="border-t border-border bg-canvas text-foreground"
       aria-labelledby="tour-heading"
     >
       <div className="tour-viewport mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
         <Reveal>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="text-micro font-bold uppercase tracking-[0.28em] text-muted-foreground">
+              <p className="eyebrow-rule font-mono text-micro font-bold uppercase tracking-[0.26em] text-qtrust-800">
                 Feature tour
               </p>
               <h2
@@ -127,10 +110,15 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
                 {heading}
               </h2>
             </div>
-            <div className="tour-hud items-center gap-4" aria-hidden="true">
+
+            {/* Elevated Floating Pill HUD */}
+            <div
+              className="tour-hud items-center gap-4 rounded-full border border-border bg-canvas-raised px-4 py-2 shadow-sm"
+              aria-hidden="true"
+            >
               <span
                 ref={counterRef}
-                className="font-mono text-xs tabular-nums text-muted-foreground"
+                className="font-mono text-xs font-semibold tabular-nums text-foreground"
               >
                 01 / {String(clips.length).padStart(2, "0")}
               </span>
@@ -140,16 +128,28 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
             </div>
           </div>
         </Reveal>
+
         <div
           ref={trackRef}
-          className="tour-track mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="tour-track mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {clips.map((clip) => (
-            <article key={clip.src} className="tour-slide flex h-full flex-col">
+          {clips.map((clip, index) => (
+            <article
+              key={clip.src}
+              className="tour-slide flex h-full flex-col rounded-2xl border border-border bg-canvas-raised p-4 shadow-sm"
+            >
+              <div className="mb-3 flex items-center justify-between font-mono text-label uppercase tracking-[0.18em] text-muted-foreground">
+                <span className="text-qtrust-800">
+                  CLIP {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>HD · LOOP</span>
+              </div>
               <VideoFrame src={clip.src} title={clip.title} poster={clip.poster} className="aspect-video">
                 {clip.title}
               </VideoFrame>
-              <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">{clip.title}</h3>
+              <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em] text-foreground">
+                {clip.title}
+              </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{clip.copy}</p>
             </article>
           ))}

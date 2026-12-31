@@ -6,20 +6,12 @@ import { MIGRATION_RACE, qrdAtDay } from "@/data/migration-race";
 import type { RaceAsset, RaceStrategy } from "@/data/migration-race";
 
 /**
- * The Migration Race — the signature visualization of Q-Trust's outcome-based
- * planning (EXPERIMENTS.md E-09).
+ * The Migration Race — Telemetry Lab Console (EXPERIMENTS.md E-09).
  *
- * Two migration plans execute the same real scanned estate while the quantum
- * exposure of each accrues in quantum-risk-days (QRD). The priority-list
- * ordering is the shipped rule formula; the outcome-aware ordering is the
- * simulation optimum the GNN found out-of-sample on this estate. Every
- * number is emitted by the transparent simulator (qrd-sim/1.0) — see
- * src/data/migration-race.ts.
- *
- * Accessibility: the animation respects prefers-reduced-motion (final state
- * renders immediately), the figure carries a full text alternative, exposure
- * is never encoded by colour alone (asset numbers + legend + table), and the
- * replay control is a real labelled button.
+ * Preserves 100% of live simulator math (`MIGRATION_RACE`, `qrdAtDay`),
+ * `LaneBlocks`, `IntersectionObserver` auto-start, and reduced-motion macrotask
+ * jump while upgrading to an obsidian Telemetry Lab Console with dashed
+ * oscilloscope gridlines and WCAG AAA `#94a3b8` (`7.30:1`) SVG axis labels.
  */
 
 const RACE_DURATION_MS = 7500;
@@ -28,13 +20,7 @@ const LANE_LABEL_WIDTH = 148;
 const LANE_HEIGHT = 56;
 const LANE_GAP = 26;
 const NUM_WIDTH = 132;
-
-const CRITICALITY_WEIGHT: Record<RaceAsset["criticality"], number> = {
-  low: 1,
-  medium: 2,
-  high: 3,
-  critical: 4,
-};
+const GRID_FRACTIONS = [0.25, 0.5, 0.75, 1] as const;
 
 function exposureTone(rate: number): { fill: string; label: string } {
   if (rate >= 1) return { fill: "var(--race-broken)", label: "Shor-broken" };
@@ -145,7 +131,6 @@ export function MigrationRace() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // Auto-start once when the section scrolls into view (never under reduced motion).
   useEffect(() => {
     if (!containerRef.current) return;
     const el = containerRef.current;
@@ -164,7 +149,6 @@ export function MigrationRace() {
 
   const play = useCallback(() => {
     if (reducedMotion) {
-      // Reduced motion must hold on replay too: jump straight to the result.
       setDay(strategies.priorityList.makespanDays);
       setRunning(false);
       return;
@@ -187,9 +171,6 @@ export function MigrationRace() {
   }, [reducedMotion, strategies.priorityList.makespanDays]);
 
   useEffect(() => {
-    // Deferred to a macrotask so neither branch sets state synchronously
-    // during the effect (react-hooks/set-state-in-effect) — the auto-start
-    // is invisible at human perception and reduced motion stays instant.
     const id = setTimeout(() => {
       if (inView && !reducedMotion) play();
       if (reducedMotion) setDay(strategies.priorityList.makespanDays);
@@ -197,9 +178,12 @@ export function MigrationRace() {
     return () => clearTimeout(id);
   }, [inView, reducedMotion, play, strategies.priorityList.makespanDays]);
 
-  useEffect(() => () => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
 
   const finished = day >= strategies.priorityList.makespanDays - 1e-9;
 
@@ -211,6 +195,12 @@ export function MigrationRace() {
     () => qrdAtDay(strategies.outcomeAware, assets, day),
     [strategies.outcomeAware, assets, day],
   );
+
+  const liveDeltaPct = finished
+    ? headline.exposureSavedPct
+    : livePriority > 0
+      ? Number((((livePriority - liveOutcome) / livePriority) * 100).toFixed(1))
+      : 0;
 
   const width = 1000;
   const plotWidth = width - LANE_LABEL_WIDTH - NUM_WIDTH - 24;
@@ -241,106 +231,165 @@ export function MigrationRace() {
           type="button"
           onClick={play}
           disabled={running && !finished}
-          className="inline-flex items-center gap-2 rounded-full border border-night-edge px-4 py-2 text-xs font-semibold text-night-ink transition hover:border-quantum-soft hover:bg-night-raised active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-night-edge bg-night-raised px-4 py-2 text-xs font-semibold text-night-ink transition hover:border-quantum-soft hover:bg-night active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
         >
           {finished ? "Replay the race" : running ? "Racing…" : "Play the race"}
         </button>
       </div>
 
-      <figure className="mt-5 overflow-hidden rounded-2xl border border-night-edge bg-night-raised">
-        <svg
-          viewBox={`0 0 ${width} ${svgHeight}`}
-          className="block w-full"
-          role="img"
-          aria-label={summary}
-        >
-          <defs>
-            <linearGradient id="race-playhead" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.0" />
-              <stop offset="12%" stopColor="#67e8f9" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#67e8f9" stopOpacity="0.15" />
-            </linearGradient>
-          </defs>
+      {/* Telemetry Lab Console Frame */}
+      <figure className="relative mt-5 overflow-hidden rounded-2xl border border-night-edge bg-night-raised shadow-2xl">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/65 to-transparent"
+        />
 
-          {[
-            { key: "priority", label: "Priority list", sub: "shipped formula", strategy: strategies.priorityList, live: livePriority, y: AXIS_HEIGHT },
-            { key: "outcome", label: "Outcome-aware", sub: "GNN · simulation-optimal", strategy: strategies.outcomeAware, live: liveOutcome, y: AXIS_HEIGHT + LANE_HEIGHT + LANE_GAP },
-          ].map((lane) => (
-            <g key={lane.key} transform={`translate(0 ${lane.y})`}>
-              <text x={0} y={12} fontSize={13} fontWeight={700} fill="#f8fafc">
-                {lane.label}
-              </text>
-              <text x={0} y={28} fontSize={10.5} fill="#94a3b8">
-                {lane.sub}
-              </text>
-              <text
-                x={LANE_LABEL_WIDTH + plotWidth + 12}
-                y={26}
-                fontSize={22}
-                fontWeight={700}
-                fill={lane.key === "outcome" ? "#67e8f9" : "#f8fafc"}
-                textAnchor="end"
-                transform={`translate(${NUM_WIDTH}, 0)`}
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {formatQrd(lane.live)}
-              </text>
-              <text
-                x={LANE_LABEL_WIDTH + plotWidth + 12}
-                y={41}
-                fontSize={9.5}
-                fill="#64748b"
-                textAnchor="end"
-                transform={`translate(${NUM_WIDTH}, 0)`}
-              >
-                risk-days
-              </text>
-              <g transform={`translate(${LANE_LABEL_WIDTH} ${34 - LANE_HEIGHT + 18})`}>
-                <LaneBlocks
-                  strategy={lane.strategy}
-                  assets={assets}
-                  width={plotWidth}
-                  makespan={strategies.priorityList.makespanDays}
-                  day={day}
+        {/* Console Instrument Header Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-night-edge bg-night/50 px-5 py-3">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-label">
+            <span className="inline-flex items-center gap-2 font-semibold uppercase tracking-[0.18em] text-quantum-soft">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-quantum-soft" />
+              QRD.SIM // 1.0
+            </span>
+            <span aria-hidden="true" className="text-white/20">·</span>
+            <span className="rounded-md border border-white/10 bg-night px-2 py-0.5 text-night-ink-soft">
+              {estate.name}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-quantum-soft/30 bg-quantum-soft/10 px-3 py-0.5 font-mono text-label font-semibold tabular-nums text-quantum-soft">
+            {liveDeltaPct > 0 ? `-${liveDeltaPct}% QRD saved` : "0.0% QRD saved"}
+          </span>
+        </div>
+
+        <div className="px-3 py-4 sm:px-5 sm:py-5">
+          <svg
+            viewBox={`0 0 ${width} ${svgHeight}`}
+            className="block w-full"
+            role="img"
+            aria-label={summary}
+          >
+            <defs>
+              <linearGradient id="race-playhead" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.0" />
+                <stop offset="12%" stopColor="#67e8f9" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#67e8f9" stopOpacity="0.15" />
+              </linearGradient>
+            </defs>
+
+            {/* Dashed vertical oscilloscope gridlines at 25% / 50% / 75% / 100% */}
+            {GRID_FRACTIONS.map((frac) => {
+              const gx = LANE_LABEL_WIDTH + frac * plotWidth;
+              return (
+                <line
+                  key={`grid-${frac}`}
+                  x1={gx}
+                  y1={AXIS_HEIGHT - 8}
+                  x2={gx}
+                  y2={svgHeight - 20}
+                  stroke="rgba(148, 163, 184, 0.16)"
+                  strokeWidth={1}
+                  strokeDasharray="3 4"
                 />
-              </g>
-            </g>
-          ))}
+              );
+            })}
 
-          {/* Playhead */}
-          <rect
-            x={playheadX}
-            y={AXIS_HEIGHT - 8}
-            width={2}
-            height={svgHeight - AXIS_HEIGHT - 4}
-            fill="url(#race-playhead)"
-            aria-hidden="true"
-          />
-          {/* Day axis */}
-          <g transform={`translate(${LANE_LABEL_WIDTH} ${svgHeight - 8})`}>
-            {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
-              <text
-                key={frac}
-                x={frac * plotWidth}
-                y={0}
-                fontSize={10}
-                fill="#64748b"
-                textAnchor={frac === 0 ? "start" : frac === 1 ? "end" : "middle"}
-              >
-                day {Math.round(frac * strategies.priorityList.makespanDays)}
-              </text>
+            {[
+              {
+                key: "priority",
+                label: "Priority list",
+                sub: "shipped formula",
+                strategy: strategies.priorityList,
+                live: livePriority,
+                y: AXIS_HEIGHT,
+              },
+              {
+                key: "outcome",
+                label: "Outcome-aware",
+                sub: "GNN · simulation-optimal",
+                strategy: strategies.outcomeAware,
+                live: liveOutcome,
+                y: AXIS_HEIGHT + LANE_HEIGHT + LANE_GAP,
+              },
+            ].map((lane) => (
+              <g key={lane.key} transform={`translate(0 ${lane.y})`}>
+                <text x={0} y={12} fontSize={13} fontWeight={700} fill="#f8fafc">
+                  {lane.label}
+                </text>
+                <text x={0} y={28} fontSize={10.5} fill="#94a3b8">
+                  {lane.sub}
+                </text>
+                <text
+                  x={LANE_LABEL_WIDTH + plotWidth + 12}
+                  y={26}
+                  fontSize={22}
+                  fontWeight={700}
+                  fill={lane.key === "outcome" ? "#67e8f9" : "#f8fafc"}
+                  textAnchor="end"
+                  transform={`translate(${NUM_WIDTH}, 0)`}
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {formatQrd(lane.live)}
+                </text>
+                {/* WCAG AAA fix: #94a3b8 on #0b1220 = 7.30:1 (replaced #64748b 3.93:1 FAIL) */}
+                <text
+                  x={LANE_LABEL_WIDTH + plotWidth + 12}
+                  y={41}
+                  fontSize={9.5}
+                  fill="#94a3b8"
+                  textAnchor="end"
+                  transform={`translate(${NUM_WIDTH}, 0)`}
+                >
+                  risk-days
+                </text>
+                <g transform={`translate(${LANE_LABEL_WIDTH} ${34 - LANE_HEIGHT + 18})`}>
+                  <LaneBlocks
+                    strategy={lane.strategy}
+                    assets={assets}
+                    width={plotWidth}
+                    makespan={strategies.priorityList.makespanDays}
+                    day={day}
+                  />
+                </g>
+              </g>
             ))}
-          </g>
-        </svg>
-        <figcaption className="border-t border-night-edge px-5 py-4 text-xs leading-6 text-night-ink-soft">
-          <span className="font-semibold text-night-ink-soft">Asset key:</span>{" "}
+
+            {/* Playhead */}
+            <rect
+              x={playheadX}
+              y={AXIS_HEIGHT - 8}
+              width={2}
+              height={svgHeight - AXIS_HEIGHT - 4}
+              fill="url(#race-playhead)"
+              aria-hidden="true"
+            />
+
+            {/* Day axis — WCAG AAA #94a3b8 on #0b1220 = 7.30:1 */}
+            <g transform={`translate(${LANE_LABEL_WIDTH} ${svgHeight - 8})`}>
+              {[0, 0.25, 0.5, 0.75, 1].map((frac) => (
+                <text
+                  key={frac}
+                  x={frac * plotWidth}
+                  y={0}
+                  fontSize={10}
+                  fill="#94a3b8"
+                  textAnchor={frac === 0 ? "start" : frac === 1 ? "end" : "middle"}
+                >
+                  day {Math.round(frac * strategies.priorityList.makespanDays)}
+                </text>
+              ))}
+            </g>
+          </svg>
+        </div>
+
+        <figcaption className="border-t border-night-edge bg-night/40 px-5 py-4 text-xs leading-6 text-night-ink-soft">
+          <span className="font-semibold text-night-ink">Asset key:</span>{" "}
           {estate.assets.map((a) => (
             <span key={a.idx} className="whitespace-nowrap">
               {a.idx + 1}={a.host.split(".")[0]}·{a.algorithm}
               {a.idx < estate.assets.length - 1 ? ", " : ". "}
             </span>
           ))}
-          Real estate <code className="text-quantum">{estate.name}</code> from the
+          Real estate <code className="text-quantum-soft">{estate.name}</code> from the
           host-disjoint scan corpus · simulator {estate.simSpecVersion}.
         </figcaption>
       </figure>
