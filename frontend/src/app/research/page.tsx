@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
-import { CountUp } from "@/components/ui/count-up.client";
+import { ScrollProgress } from "@/components/scroll-effects.client";
 import { PageHero } from "@/components/ui/page-hero";
-import { StatusPill, type StatusTone } from "@/components/ui/status-pill";
-import { CodeBlock } from "@/components/ui/code-block";
+import { SuiteSubnav } from "@/components/ui/suite-subnav";
 import { ScrollX } from "@/components/ui/scroll-x";
 import { ArrowRightIcon, ArrowTopRightOnSquareIcon } from "@/app/icons";
+import {
+  ResearchClaimsTable,
+  ResearchLanguageTable,
+  ResearchReproTabs,
+  type LanguageRow,
+  type ResearchClaim,
+} from "./research-interactive.client";
 
 export const metadata: Metadata = {
   title: "Evaluation integrity",
@@ -21,22 +26,21 @@ const REANALYSIS = `${REPO}/blob/main/paper/REANALYSIS.md`;
 const EVAL_V4 = `${REPO}/blob/main/qtrust_ai/artifacts/eval_dedup_v4.json`;
 const EXPERIMENTS = `${REPO}/blob/main/EXPERIMENTS.md`;
 
+const CHAPTERS = [
+  { href: "#addendum-heading", label: "Addendum" },
+  { href: "#status-heading", label: "7 Claims" },
+  { href: "#discovery-heading", label: "Discovery" },
+  { href: "#planner-heading", label: "Planner" },
+  { href: "#control-heading", label: "Positive control" },
+  { href: "#drift-heading", label: "Drift" },
+  { href: "#reproduce-heading", label: "Reproduce" },
+] as const;
+
 /* -------------------------------------------------------------------------- */
 /*  Content                                                                    */
 /* -------------------------------------------------------------------------- */
 
-type ClaimStatus = "reproduced" | "not reproduced" | "misattributed" | "vacuous" | "falsified" | "verified";
-
-const STATUS_TONE: Record<ClaimStatus, StatusTone> = {
-  reproduced: "success",
-  verified: "success",
-  "not reproduced": "danger",
-  falsified: "danger",
-  misattributed: "warning",
-  vacuous: "warning",
-};
-
-const CLAIMS: Array<{ claim: string; status: ClaimStatus; measured: string }> = [
+const CLAIMS: ResearchClaim[] = [
   {
     claim: "Discovery: F1 0.9525, precision 0.952, recall 0.953",
     status: "not reproduced",
@@ -82,7 +86,7 @@ const CLAIMS: Array<{ claim: string; status: ClaimStatus; measured: string }> = 
   },
 ];
 
-const LANGUAGE_ROWS = [
+const LANGUAGE_ROWS: LanguageRow[] = [
   { language: "C", n: "1,688", f1: "0.969", note: "70 % of the eval set" },
   { language: "C++", n: "86", f1: "0.988", note: "" },
   { language: "Go", n: "71", f1: "0.791", note: "" },
@@ -139,33 +143,30 @@ const CONTROL_ROWS = [
 function Stat({ value, label, note }: { value: ReactNode; label: string; note?: string }) {
   return (
     <div>
-      <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.05em] text-foreground tabular-nums sm:text-5xl">
+      <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl">
         {value}
       </p>
-      <p className="mt-3 text-micro font-bold uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="mt-3 text-xs font-medium text-muted-foreground">
         {label}
       </p>
-      {note ? <p className="mt-2 text-micro leading-5 text-muted-foreground">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-micro leading-5 text-muted-foreground">{note}</p> : null}
     </div>
   );
 }
 
 function SectionHead({
-  index,
   title,
   children,
 }: {
-  index: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="max-w-3xl">
-      <p className="font-mono text-micro font-semibold uppercase tracking-[0.28em] text-qtrust-800">{index}</p>
-      <h2 className="font-display mt-4 text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-foreground sm:text-4xl">
+      <h3 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-3xl">
         {title}
-      </h2>
-      <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">{children}</div>
+      </h3>
+      <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground">{children}</div>
     </div>
   );
 }
@@ -178,32 +179,26 @@ export default function ResearchPage() {
   return (
     <main className="flex-1 bg-canvas text-foreground">
       <ScrollProgress />
-      {/* Header */}
       <PageHero
         tone="night"
-        eyebrow="Evaluation integrity · Re-executed 2026-10-22 · updated 2026-10-26"
-        title={
-          <>
-            We re-ran our own paper.
-            <br />
-            <span className="text-quantum-soft">Three claims did not survive.</span>
-          </>
-        }
-        subtitle="Every headline number in this project was re-executed from the shipped artifacts alone — the released CodeBERTa checkpoint, the 13,973-file corpus, the 42 CBOM estates, and the split code. Nothing was retrained from scratch and nothing was taken on trust. Of six claims, one reproduces and is meaningful, one reproduces and is vacuous, one is misattributed, one is unreproducible, one is vacuous by construction, and one is falsified by a positive control."
+        surface="dots"
+        title="We re-ran our own paper. 3 claims did not survive."
+        subtitle="Every headline number in this project was re-executed from the shipped artifacts alone: the released CodeBERTa checkpoint, the 13,973-file corpus, the 42 CBOM estates, and the split code. Nothing was retrained from scratch and nothing was taken on trust. Of the 6 original claims plus the E-09 re-baseline, every verdict is published below with the exact script that reproduced or falsified it."
+        meta="Re-executed 2026-10-22 · updated 2026-10-26"
         actions={
           <>
             <a
               href={REANALYSIS}
               target="_blank"
               rel="noreferrer noopener"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-quantum-soft px-5 py-3 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-quantum-soft px-5 py-3 text-sm font-semibold text-night transition duration-[var(--dur-micro)] ease-brand hover:bg-quantum active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none"
             >
               Read the full re-analysis
               <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
             </a>
             <Link
               href="/scanner"
-              className="group inline-flex items-center gap-2 rounded-full border border-night-ink-soft/70 bg-night/60 px-5 py-3 text-sm font-semibold text-night-ink transition hover:-translate-y-0.5 hover:border-quantum-soft/80 hover:bg-night-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group inline-flex items-center gap-2 rounded-full border border-night-edge-strong bg-night-raised px-5 py-3 text-sm font-semibold text-night-ink transition duration-[var(--dur-micro)] ease-brand hover:border-quantum-soft/80 hover:text-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none"
             >
               Run the scanner
               <ArrowRightIcon
@@ -215,37 +210,56 @@ export default function ResearchPage() {
         }
       />
 
-      {/* Addendum — the audit of the audit. The one-off amber literals are the
-          warning state, so they fold into the warning surface/border triplet. */}
+      <SuiteSubnav current="/research" />
+
+      {/* Sticky opaque chapter jump-bar */}
+      <nav
+        aria-label="Research sections"
+        className="sticky top-[4.25rem] z-20 border-b border-border bg-canvas-raised"
+      >
+        <div className="mx-auto flex max-w-[86rem] items-center gap-1 overflow-x-auto px-5 py-2 sm:px-8 lg:px-12">
+          <span className="mr-2 shrink-0 font-mono text-label uppercase tracking-[0.14em] text-muted-foreground">
+            Sections
+          </span>
+          {CHAPTERS.map((chapter) => (
+            <a
+              key={chapter.href}
+              href={chapter.href}
+              className="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors duration-[var(--dur-micro)] ease-brand hover:bg-canvas hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
+            >
+              {chapter.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      {/* Addendum — uniform 1px warning border (no border-l-2 stripe) */}
       <section aria-labelledby="addendum-heading" className="border-b border-warning-border bg-warning-surface">
         <div className="mx-auto max-w-[86rem] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
-          <div className="grid gap-10 border-t border-warning-border pt-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+          <div className="grid gap-10 rounded-xl border border-warning-border bg-canvas-raised/90 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
             <div className="max-w-3xl">
-              <p className="flex items-center gap-3 text-micro font-bold uppercase tracking-[0.28em] text-warning">
-                <span className="h-px w-8 bg-warning" aria-hidden="true" />
-                Update · 2026-10-26
-              </p>
               <h2
                 id="addendum-heading"
-                className="font-display mt-4 text-2xl font-semibold leading-[0.98] tracking-[-0.05em] text-foreground sm:text-3xl"
+                className="font-display text-2xl font-semibold leading-tight tracking-[-0.04em] text-foreground sm:text-3xl"
               >
                 This page audited the old split. The old split was still leaking.
               </h2>
+              <p className="mt-1.5 font-mono text-xs tabular-nums text-warning">Update · 2026-10-26</p>
               <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
                 <p>
                   A later path-level audit (<code className="font-mono text-micro">scripts/audit_eval_leakage.py</code>)
                   found that <strong className="font-semibold text-foreground">87.6 %</strong> of
                   the v1 evaluation paths were present in its training set (92.2 % for v3).
                   The 0.9395 re-measurement elsewhere on this page is therefore a{" "}
-                  <em>historical</em> record of a boundary shift on a leaky split — not a
-                  clean held-out score, and not the number to quote.
+                  <em>historical</em> record of a boundary shift on a leaky split, not a
+                  clean held-out score and not the number to quote.
                 </p>
                 <p>
                   The current model of record is corpus v4: retrained on 17,171 real files
                   and evaluated with <strong className="font-semibold text-foreground">0 % train/eval path overlap</strong>{" "}
-                  at the selected 0.50 ML gate — <strong className="font-semibold text-foreground">F1 0.9205</strong>{" "}
+                  at the selected 0.50 ML gate, reaching <strong className="font-semibold text-foreground">F1 0.9205</strong>{" "}
                   de-duplicated (1,779 files; P 0.9264 / R 0.9146) and{" "}
-                  <strong className="font-semibold text-foreground">0.9235</strong> native. Two
+                  <strong className="font-semibold text-foreground">0.9235</strong> native. 2
                   training-dedup policies and a GPU control were also run and regressed or tied;
                   they are recorded as negative experiments, not shipped.
                 </p>
@@ -255,7 +269,7 @@ export default function ResearchPage() {
                   href={EVAL_V4}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition hover:-translate-y-0.5 hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-warning-surface motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition duration-[var(--dur-micro)] ease-brand hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-raised motion-reduce:transition-none"
                 >
                   eval_dedup_v4.json
                   <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
@@ -264,44 +278,38 @@ export default function ResearchPage() {
                   href={EXPERIMENTS}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-2 rounded-full border border-warning/40 px-4 py-2.5 text-sm font-semibold text-warning transition hover:-translate-y-0.5 hover:border-warning hover:bg-warning-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-warning-surface motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="inline-flex items-center gap-2 rounded-full border border-warning/40 px-4 py-2.5 text-sm font-semibold text-warning transition duration-[var(--dur-micro)] ease-brand hover:border-warning hover:bg-warning-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-raised motion-reduce:transition-none"
                 >
                   EXPERIMENTS.md · E-14–E-16
                   <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
             </div>
-            <Reveal variant="rise" className="grid grid-cols-2 content-start gap-8 border-warning-border lg:border-l lg:pl-10">
+            <div className="grid grid-cols-2 content-start gap-8 border-t border-warning-border pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               <Stat
-                value={<CountUp to={0.9205} decimals={4} />}
+                value="0.9205"
                 label="Clean v4 F1"
                 note="keep_longest de-dup view, 0.50 gate"
               />
               <Stat
-                value={<CountUp to={0} suffix=" %" />}
+                value="0 %"
                 label="Path overlap"
                 note="v4 train/eval; v1 was 87.6 %"
               />
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Status table */}
       <section aria-labelledby="status-heading" className="bg-canvas">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="flex flex-col justify-between gap-4 border-t border-border pt-6 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-micro font-bold uppercase tracking-[0.28em] text-qtrust-800">
-                Reproduction status
-              </p>
-              <h2
-                id="status-heading"
-                className="font-display mt-4 max-w-2xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-5xl"
-              >
-                Six claims, six verdicts.
-              </h2>
-            </div>
+            <h2
+              id="status-heading"
+              className="font-display max-w-2xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl"
+            >
+              7 claims, 7 verdicts.
+            </h2>
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
               A claim is &ldquo;reproduced&rdquo; only if a script in this repository
               regenerates the reported value from the shipped artifacts. Everything
@@ -309,92 +317,52 @@ export default function ResearchPage() {
             </p>
           </div>
 
-          <Reveal variant="rise">
-            <ScrollX label="Reproduction status table" className="mt-8 rounded-xl border border-border bg-canvas-raised">
-              <table className="w-full min-w-[46rem] text-left text-sm">
-                <caption className="sr-only">
-                  Reproduction status of each headline claim in the paper
-                </caption>
-                <thead>
-                  <tr className="border-b border-border bg-canvas text-micro uppercase tracking-[0.14em] text-muted-foreground">
-                    <th scope="col" className="px-5 py-3 font-semibold">Claim</th>
-                    <th scope="col" className="px-5 py-3 font-semibold">Status</th>
-                    <th scope="col" className="px-5 py-3 font-semibold">Re-measured</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {CLAIMS.map((row) => (
-                    <tr key={row.claim} className="border-b border-border transition-colors hover:bg-canvas/70 motion-reduce:transition-none last:border-0">
-                      <th scope="row" className="max-w-[18rem] px-5 py-4 text-left align-top font-medium text-foreground">
-                        {row.claim}
-                      </th>
-                      <td className="whitespace-nowrap px-5 py-4 align-top">
-                        <StatusPill tone={STATUS_TONE[row.status]}>{row.status}</StatusPill>
-                      </td>
-                      <td className="px-5 py-4 align-top text-micro leading-6 text-muted-foreground">
-                        {row.measured}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </ScrollX>
-          </Reveal>
+          <ResearchClaimsTable claims={CLAIMS} />
         </div>
       </section>
 
-      {/* Discovery */}
       <section aria-labelledby="discovery-heading" className="bg-canvas-raised">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <p className="font-mono text-micro font-semibold uppercase tracking-[0.28em] text-qtrust-800">
-            01 / discovery
-          </p>
           <h2
             id="discovery-heading"
-            className="font-display mt-4 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-foreground sm:text-5xl"
+            className="font-display max-w-3xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl"
           >
             The classifier is real. The headline number is not.
           </h2>
 
-          <div data-reveal-group className="mt-10 grid gap-10 border-t border-border pt-8 sm:grid-cols-3">
-            <Reveal variant="rise">
-              <Stat
-                value={<CountUp to={0.9395} decimals={4} />}
-                label="Re-measured F1"
-                note="against a reported 0.9525 on the same split, from the shipped weights"
-              />
-            </Reveal>
-            <Reveal variant="rise">
-              <Stat
-                value={<CountUp to={48} prefix="+" />}
-                label="Extra false positives"
-                note="the whole gap is a decision-boundary shift, not a ranking failure"
-              />
-            </Reveal>
-            <Reveal variant="rise">
-              <Stat
-                value={<CountUp to={0.695} decimals={3} />}
-                label="Macro-F1 across languages"
-                note="the headline is a C-language number; Python scores 0.465"
-              />
-            </Reveal>
+          <div className="mt-10 grid gap-10 border-t border-border pt-8 sm:grid-cols-3">
+            <Stat
+              value="0.9395"
+              label="Re-measured F1"
+              note="against a reported 0.9525 on the same split, from the shipped weights"
+            />
+            <Stat
+              value="+48"
+              label="Extra false positives"
+              note="the whole gap is a decision-boundary shift, not a ranking failure"
+            />
+            <Stat
+              value="0.695"
+              label="Macro-F1 across languages"
+              note="the headline is a C-language number; Python scores 0.465"
+            />
           </div>
 
           <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
-            <SectionHead index="what happened" title="A boundary shift, not a bad model">
+            <SectionHead title="A boundary shift, not a bad model">
               <p>
-                The re-run reproduces the split exactly — seed 42, 80/20 by
-                repository, 30 train repos and 8 eval repos, 11,558 and 2,415 files
-                — and then diverges on the confusion matrix. True positives move by
-                three, false negatives by three, and false positives by{" "}
-                <strong className="font-semibold text-foreground">forty-eight</strong>.
+                The re-run reproduces the split exactly (seed 42, 80/20 by
+                repository, 30 train repos and 8 eval repos, 11,558 and 2,415 files)
+                and then diverges on the confusion matrix. True positives move by
+                3, false negatives by 3, and false positives by{" "}
+                <strong className="font-semibold text-foreground">48</strong>.
               </p>
               <p>
                 The delta is spread unevenly across languages (C +22, Solidity +21,
                 Swift +12, Java −11), which is what different weights look like, not
                 what a different threshold looks like. A sweep confirms it: no cut-off
                 on the shipped checkpoint reaches the reported F1. Longer context does
-                not recover it either — 512-token inference moves{" "}
+                not recover it either; 512-token inference moves{" "}
                 <em>away</em> from the reported operating point.
               </p>
               <p>
@@ -404,9 +372,9 @@ export default function ResearchPage() {
               </p>
             </SectionHead>
 
-            <SectionHead index="why it flattered" title="The held-out set is 76.7 % positive">
+            <SectionHead title="The held-out set is 76.7 % positive">
               <p>
-                Two of the eight held-out repositories — OpenSSL and AWS-LC — supply
+                2 of the 8 held-out repositories, OpenSSL and AWS-LC, supply
                 1,589 of 2,415 evaluation files and are almost entirely cryptographic
                 code. On a 77/23 split, an all-positive classifier already scores{" "}
                 <strong className="font-semibold text-foreground">F1 0.8683</strong>.
@@ -429,68 +397,35 @@ export default function ResearchPage() {
             </SectionHead>
           </div>
 
-          <ScrollX label="Per-language F1 table" className="mt-12 rounded-xl border border-border">
-            <table className="w-full min-w-[34rem] text-left text-sm">
-              <caption className="sr-only">
-                Per-language F1 on the held-out split, re-measured from the shipped checkpoint
-              </caption>
-              <thead>
-                <tr className="border-b border-border bg-canvas text-micro uppercase tracking-[0.14em] text-muted-foreground">
-                  <th scope="col" className="px-5 py-3 font-semibold">Language</th>
-                  <th scope="col" className="px-5 py-3 text-right font-semibold">Files</th>
-                  <th scope="col" className="px-5 py-3 text-right font-semibold">F1</th>
-                  <th scope="col" className="px-5 py-3 font-semibold">Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {LANGUAGE_ROWS.map((row) => (
-                  <tr key={row.language} className="border-b border-border transition-colors hover:bg-canvas/70 motion-reduce:transition-none last:border-0">
-                    <th scope="row" className="px-5 py-2.5 text-left font-medium text-foreground">
-                      {row.language}
-                    </th>
-                    <td className="px-5 py-2.5 text-right font-mono text-muted-foreground tabular-nums">
-                      {row.n}
-                    </td>
-                    <td className="px-5 py-2.5 text-right font-mono font-semibold text-foreground tabular-nums">
-                      {row.f1}
-                    </td>
-                    <td className="px-5 py-2.5 text-micro text-muted-foreground">{row.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollX>
+          <ResearchLanguageTable rows={LANGUAGE_ROWS} />
         </div>
       </section>
 
       {/* Planner */}
-      <section aria-labelledby="planner-heading" className="bg-night text-night-ink">
+      <section aria-labelledby="planner-heading" className="seam-canvas-to-night bg-night text-night-ink">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-          <p className="font-mono text-micro uppercase tracking-[0.28em] text-quantum-soft">
-            02 / planner
-          </p>
           <h2
             id="planner-heading"
-            className="font-display mt-4 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-night-ink sm:text-5xl"
+            className="font-display max-w-3xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-night-ink sm:text-5xl"
           >
             The planner numbers reproduce exactly. They are also circular.
           </h2>
 
-          <div data-reveal-group className="mt-10 grid gap-8 border-t border-night-edge pt-8 sm:grid-cols-3">
+          <div className="mt-10 grid gap-8 border-t border-night-edge pt-8 sm:grid-cols-3">
             {[
-              { value: <CountUp to={0.7210} decimals={4} />, label: "Tie-aware ceiling", note: "401 of 803 pairs are tied, so this is the maximum attainable τ_b" },
-              { value: <CountUp to={42} suffix=" / 42" />, label: "Key-size sort matches", note: "a sort on key size alone reproduces the doctrine ordering on every estate" },
-              { value: <CountUp to={0.7168} decimals={4} />, label: "Ridge regression", note: "six features, seven parameters — identical to the GNN to four decimals" },
+              { value: "0.7210", label: "Tie-aware ceiling", note: "401 of 803 pairs are tied, so this is the maximum attainable τ_b" },
+              { value: "42 / 42", label: "Key-size sort matches", note: "a sort on key size alone reproduces the doctrine ordering on every estate" },
+              { value: "0.7168", label: "Ridge regression", note: "6 features, 7 parameters, identical to the GNN to 4 decimals" },
             ].map((item) => (
-              <Reveal key={item.label} variant="rise">
-                <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.05em] text-night-ink tabular-nums sm:text-5xl">
+              <div key={item.label}>
+                <p className="font-mono text-4xl font-semibold leading-none tracking-[-0.04em] text-night-ink tabular-nums sm:text-5xl">
                   {item.value}
                 </p>
-                <p className="mt-3 text-micro font-bold uppercase tracking-[0.2em] text-night-ink-soft">
+                <p className="mt-3 text-xs font-medium text-night-ink-soft">
                   {item.label}
                 </p>
-                <p className="mt-2 text-micro leading-5 text-night-ink-soft">{item.note}</p>
-              </Reveal>
+                <p className="mt-1.5 text-micro leading-5 text-night-ink-soft">{item.note}</p>
+              </div>
             ))}
           </div>
 
@@ -554,14 +489,11 @@ export default function ResearchPage() {
       </section>
 
       {/* Positive control */}
-      <section aria-labelledby="control-heading" className="bg-canvas">
+      <section aria-labelledby="control-heading" className="seam-night-to-canvas bg-canvas">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <p className="font-mono text-micro font-semibold uppercase tracking-[0.28em] text-qtrust-800">
-            03 / positive control
-          </p>
           <h2
             id="control-heading"
-            className="font-display mt-4 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-foreground sm:text-5xl"
+            className="font-display max-w-3xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl"
           >
             Give the model a graph worth reading. It still loses.
           </h2>
@@ -586,7 +518,7 @@ export default function ResearchPage() {
                 </thead>
                 <tbody>
                   {CONTROL_ROWS.map((row) => (
-                    <tr key={row.method} className="border-b border-border transition-colors hover:bg-canvas/70 motion-reduce:transition-none last:border-0">
+                    <tr key={row.method} className="border-b border-border transition-colors duration-[var(--dur-micro)] hover:bg-canvas/70 motion-reduce:transition-none last:border-0">
                       <th scope="row" className="px-5 py-3 text-left font-medium text-foreground">
                         {row.method}
                       </th>
@@ -625,21 +557,18 @@ export default function ResearchPage() {
       {/* Documentation drift */}
       <section aria-labelledby="drift-heading" className="bg-canvas-raised">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <p className="font-mono text-micro font-semibold uppercase tracking-[0.28em] text-qtrust-800">
-            04 / drift
-          </p>
           <h2
             id="drift-heading"
-            className="font-display mt-4 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-foreground sm:text-5xl"
+            className="font-display max-w-3xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-5xl"
           >
             Where the prose and the artifacts disagree.
           </h2>
 
-          <ScrollX label="Documentation drift table" className="mt-8 rounded-xl border border-border">
+          <ScrollX label="Documentation drift table" className="mt-8 rounded-xl border border-border bg-canvas">
             <table className="w-full min-w-[42rem] text-left text-sm">
               <caption className="sr-only">Documentation claims against the artifacts that should support them</caption>
               <thead>
-                <tr className="border-b border-border bg-canvas text-micro uppercase tracking-[0.14em] text-muted-foreground">
+                <tr className="border-b border-border bg-canvas-raised text-micro uppercase tracking-[0.14em] text-muted-foreground">
                   <th scope="col" className="px-5 py-3 font-semibold">Claim</th>
                   <th scope="col" className="px-5 py-3 font-semibold">Artifact</th>
                   <th scope="col" className="px-5 py-3 font-semibold">Actual</th>
@@ -647,7 +576,7 @@ export default function ResearchPage() {
               </thead>
               <tbody>
                 {DRIFT_ROWS.map((row) => (
-                  <tr key={row.claim} className="border-b border-border transition-colors hover:bg-canvas/70 motion-reduce:transition-none last:border-0">
+                  <tr key={row.claim} className="border-b border-border transition-colors duration-[var(--dur-micro)] hover:bg-canvas-raised/70 motion-reduce:transition-none last:border-0">
                     <th scope="row" className="px-5 py-3 text-left font-medium text-foreground">
                       {row.claim}
                     </th>
@@ -674,13 +603,10 @@ export default function ResearchPage() {
       <section aria-labelledby="changes-heading" className="bg-canvas">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
           <div className="grid gap-12 border-t border-border pt-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className="font-mono text-micro font-semibold uppercase tracking-[0.28em] text-qtrust-800">
-                05 / response
-              </p>
+            <div className="lg:sticky lg:top-32 lg:self-start">
               <h2
                 id="changes-heading"
-                className="font-display mt-4 max-w-sm text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-foreground sm:text-4xl"
+                className="font-display max-w-sm text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-4xl"
               >
                 What changed as a result.
               </h2>
@@ -711,12 +637,12 @@ export default function ResearchPage() {
                 },
               ].map((item, index) => (
                 <li key={item.title} className="border-t border-border pt-5">
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-mono text-micro text-muted-foreground tabular-nums">
-                      {String(index + 1).padStart(2, "0")}
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                      {index + 1}.
                     </span>
                     <div>
-                      <h3 className="text-lg font-semibold tracking-[-0.03em] text-foreground">
+                      <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
                         {item.title}
                       </h3>
                       <p className="mt-2 text-sm leading-7 text-muted-foreground">{item.body}</p>
@@ -729,35 +655,20 @@ export default function ResearchPage() {
         </div>
       </section>
 
-      {/* Reproduce */}
-      <section aria-labelledby="reproduce-heading" className="bg-night text-night-ink">
+      <section aria-labelledby="reproduce-heading" className="seam-canvas-to-night bg-night text-night-ink">
         <div className="mx-auto max-w-[86rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
-          <p className="font-mono text-micro uppercase tracking-[0.28em] text-quantum-soft">
-            06 / reproduce
-          </p>
           <h2
             id="reproduce-heading"
-            className="font-display mt-4 max-w-2xl text-3xl font-semibold leading-[0.95] tracking-[-0.055em] text-night-ink sm:text-4xl"
+            className="font-display max-w-2xl text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-night-ink sm:text-4xl"
           >
             Every number above has a script behind it.
           </h2>
 
-          <CodeBlock
-            label="Reproduction commands"
-            className="mt-8 overflow-x-auto rounded-xl border border-night-edge bg-night-raised p-5 font-mono text-micro leading-6 text-night-ink"
-          >{`# Python 3.13 with torch, transformers, scikit-learn, torch-geometric, scipy
-PY=python3
-
-$PY scripts/paper_near_dup.py                    # full near-duplicate keys, ~40 s
-$PY scripts/paper_codebert_reeval.py             # re-scores the shipped checkpoint, ~5 s
-$PY scripts/paper_ceiling_audit.py               # 42-fold tie-aware ceiling, ~2 s
-$PY scripts/paper_transparent_baselines.py       # logit / ridge ceilings, ~2 s
-$PY scripts/paper_positive_control.py \\
-    --n-train 240 --n-test 60 --seeds 42 43 44 --epochs 80   # ~13 min CPU`}</CodeBlock>
+          <ResearchReproTabs />
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-              <p className="text-micro font-bold uppercase tracking-[0.2em] text-night-ink-soft">
+              <p className="text-xs font-semibold text-night-ink">
                 Artifacts
               </p>
               <p className="mt-2 font-mono text-micro leading-6 text-night-ink-soft">
@@ -767,7 +678,7 @@ $PY scripts/paper_positive_control.py \\
               </p>
             </div>
             <div>
-              <p className="text-micro font-bold uppercase tracking-[0.2em] text-night-ink-soft">
+              <p className="text-xs font-semibold text-night-ink">
                 Caveats
               </p>
               <p className="mt-2 text-micro leading-6 text-night-ink-soft">
@@ -778,19 +689,52 @@ $PY scripts/paper_positive_control.py \\
               </p>
             </div>
             <div>
-              <p className="text-micro font-bold uppercase tracking-[0.2em] text-night-ink-soft">
+              <p className="text-xs font-semibold text-night-ink">
                 Full document
               </p>
               <a
                 href={REANALYSIS}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-quantum-soft underline decoration-quantum-soft/60 underline-offset-4 transition hover:decoration-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none"
+                className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-quantum-soft underline decoration-quantum-soft/60 underline-offset-4 transition duration-[var(--dur-micro)] ease-brand hover:decoration-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none"
               >
                 paper/REANALYSIS.md
                 <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
+          </div>
+
+          {/* Route-bridge cards */}
+          <div className="mt-12 grid gap-4 border-t border-night-edge pt-10 sm:grid-cols-3">
+            {[
+              {
+                href: "/scanner",
+                title: "Run the scanner",
+                copy: "Test the live discovery, risk, and compliance workspace directly.",
+              },
+              {
+                href: "/ledger",
+                title: "Inspect Public Trust Ledger",
+                copy: "Audit deployed Base Sepolia registries and the SHA-256 evidence chain.",
+              },
+              {
+                href: "/pricing",
+                title: "Assurance & pricing model",
+                copy: "See how validity reports and validity-gated certification are scoped.",
+              },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group rounded-xl border border-night-edge bg-night-raised p-5 transition-colors duration-[var(--dur-micro)] ease-brand hover:border-quantum-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+              >
+                <div className="flex items-center justify-between gap-2 text-sm font-semibold text-night-ink group-hover:text-quantum-soft">
+                  <span>{card.title}</span>
+                  <ArrowRightIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </div>
+                <p className="mt-2 text-xs leading-5 text-night-ink-soft">{card.copy}</p>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

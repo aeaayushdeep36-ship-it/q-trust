@@ -10,7 +10,6 @@
  */
 import { useEffect, useRef } from "react";
 import { BeakerIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
-import { Reveal } from "@/components/scroll-effects.client";
 import { loadGsap, prefersReducedMotion } from "@/lib/motion";
 
 type Gsap = Awaited<ReturnType<typeof loadGsap>>["gsap"];
@@ -110,33 +109,13 @@ export function WorkflowStory() {
     <section id="workflow" className="border-t border-night-edge bg-night text-night-ink" aria-labelledby="workflow-heading">
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
         <div className="grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-16">
-          {/* Left Sticky Editorial Spine */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal>
-              <p className="eyebrow-rule font-mono text-micro font-bold uppercase tracking-[0.26em] text-quantum-soft">
-                The operating loop
-              </p>
-              <h2 id="workflow-heading" className="mt-6 text-4xl font-semibold leading-[0.94] tracking-[-0.055em] sm:text-5xl lg:text-6xl">
-                Less theatre.<br />
-                <span className="text-night-ink-soft">More traceability.</span>
-              </h2>
-              <p className="mt-6 max-w-sm text-sm leading-7 text-night-ink-soft">
-                Three deterministic stages connect source-level discovery to independently verifiable on-chain proof.
-              </p>
-            </Reveal>
-
-            <ol className="mt-10 hidden space-y-4 border-l border-white/15 pl-5 lg:block" aria-hidden="true">
-              {[
-                { numeral: "I", stage: "Discovery" },
-                { numeral: "II", stage: "Sequencing" },
-                { numeral: "III", stage: "Anchoring" },
-              ].map((item) => (
-                <li key={item.numeral} className="flex items-center gap-3 font-mono text-xs">
-                  <span className="text-quantum-soft">{item.numeral}</span>
-                  <span className="uppercase tracking-[0.18em] text-night-ink-soft">{item.stage}</span>
-                </li>
-              ))}
-            </ol>
+            <h2 id="workflow-heading" className="text-4xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-5xl">
+              Less theatre. More traceability.
+            </h2>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-night-ink-soft">
+              3 deterministic stages connect source-level discovery to independently verifiable on-chain proof.
+            </p>
           </div>
 
           {/* Right Elevated Dossier Cards + Scrubbed Rail */}
@@ -144,57 +123,47 @@ export function WorkflowStory() {
             {/* Rail MUST be the first div[aria-hidden="true"] with zero inline style under reduced motion */}
             <div
               ref={railRef}
-              className="absolute bottom-8 left-4 top-8 hidden w-px bg-gradient-to-b from-quantum-soft via-qtrust-400 to-qtrust-300 opacity-60 lg:block"
+              className="absolute bottom-8 left-4 top-8 z-10 hidden w-px bg-gradient-to-b from-quantum-soft via-qtrust-400 to-qtrust-300 opacity-75 lg:block"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute bottom-8 left-4 top-8 hidden w-px bg-night-edge lg:block"
               aria-hidden="true"
             />
             {steps.map((step, index) => (
-              <Reveal key={step.number} delay={index * 100}>
-                <article
-                  ref={(el) => {
-                    articleRefs.current[index] = el;
-                  }}
-                  className="relative overflow-hidden rounded-2xl border border-night-edge bg-night-raised p-6 shadow-xl sm:p-8"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/55 to-transparent"
-                  />
-
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <div
-                        ref={(el) => {
-                          nodeRefs.current[index] = el;
-                        }}
-                        className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-quantum-soft/50 bg-night font-mono text-label font-bold text-quantum-soft"
-                      >
-                        {step.number}
-                      </div>
-                      <span className="font-mono text-label font-bold uppercase tracking-[0.22em] text-night-ink-soft">
-                        {step.label}
-                      </span>
+              <article
+                key={step.number}
+                ref={(el) => {
+                  articleRefs.current[index] = el;
+                }}
+                className="rounded-xl border border-night-edge bg-night-raised p-6 sm:p-8"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div
+                      ref={(el) => {
+                        nodeRefs.current[index] = el;
+                      }}
+                      className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-quantum-soft/50 bg-night font-mono text-xs font-semibold text-quantum-soft"
+                    >
+                      {index + 1}
                     </div>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-night-edge bg-night text-quantum-soft">
-                      <step.icon className="h-4 w-4" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-night-ink-soft">
+                      {step.label}
                     </span>
                   </div>
+                  <step.icon className="h-4 w-4 text-quantum-soft" aria-hidden="true" />
+                </div>
 
-                  <h3 className="mt-6 text-2xl font-semibold tracking-[-0.04em] text-night-ink sm:text-3xl">
-                    {step.title}
-                  </h3>
-                  <p className="mt-3 max-w-xl text-sm leading-7 text-night-ink-soft">{step.copy}</p>
+                <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-night-ink sm:text-3xl">
+                  {step.title}
+                </h3>
+                <p className="mt-3 max-w-xl text-sm leading-7 text-night-ink-soft">{step.copy}</p>
 
-                  {/* Machine-readable bottom spec bar */}
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 font-mono">
-                    <span className="text-label font-semibold uppercase tracking-[0.16em] text-night-ink-soft">
-                      {step.meta}
-                    </span>
-                    <span className="text-xs font-semibold tabular-nums text-quantum-soft">
-                      0{index + 1} / 03
-                    </span>
-                  </div>
-                </article>
-              </Reveal>
+                <div className="mt-6 border-t border-white/10 pt-4 font-mono text-xs text-night-ink-soft">
+                  {step.meta}
+                </div>
+              </article>
             ))}
           </div>
         </div>

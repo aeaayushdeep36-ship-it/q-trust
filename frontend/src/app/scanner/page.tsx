@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CHAIN } from "@/lib/config";
 import { ScannerDashboard } from "@/components/scanner-dashboard";
 import { PageHero } from "@/components/ui/page-hero";
+import { SuiteSubnav } from "@/components/ui/suite-subnav";
 
 export const metadata: Metadata = {
   // No "Q-Trust" here: the root layout's `title.template` appends `· Q-Trust`
@@ -30,56 +31,52 @@ export default function ScannerPage() {
   return (
     <main className="flex-1 bg-canvas text-foreground">
       <PageHero
-        tone="canvas"
+        tone="night"
+        surface="dots"
         compact
-        eyebrow="Q-TRUST SCANNER"
-        title={
-          <>
-            Scan the estate.
-            <br />
-            <span className="text-qtrust-800">Prove the migration.</span>
-          </>
-        }
+        title="Scan the estate and prove the migration."
         subtitle="One workspace from inventory to attested remediation: find quantum-vulnerable cryptography, rank the exposure, test it against policy, sequence the work, and anchor the record on-chain."
         badges={[
-          { label: `${CHAIN.name} / ${CHAIN.id}`, tone: "teal" },
+          { label: `${CHAIN.name} / ${CHAIN.id}`, tone: "quantum" },
           { label: "CycloneDX CBOM · SARIF", tone: "neutral" },
           { label: "NIST FIPS 203·204·205", tone: "neutral" },
         ]}
         aside={
           <div className="space-y-3">
-            {/* Desktop-only Obsidian 3-step operating loop console card */}
-            <div className="hidden overflow-hidden rounded-xl border border-night-edge bg-night p-4 text-night-ink shadow-sm sm:block">
+            {/* Responsive 3-step operating loop card visible across all viewports */}
+            <div className="overflow-hidden rounded-xl border border-night-edge-strong bg-night-raised p-4 text-night-ink">
               <div className="flex items-center justify-between gap-3 border-b border-night-edge pb-2.5">
-                <p className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
-                  SCANNER.LOOP // 01→03
+                <p className="text-xs font-semibold text-quantum-soft">
+                  Operating loop
                 </p>
-                <span className="font-mono text-label uppercase tracking-[0.14em] text-night-ink-soft">
+                <span className="font-mono text-xs tabular-nums slashed-zero text-night-ink-soft">
                   {CHAIN.name}
                 </span>
               </div>
-              <ol className="mt-3 grid grid-cols-3 gap-3">
+              <ol className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {LOOP.map((item) => (
                   <li key={item.step} className="min-w-0">
-                    <p className="font-mono text-label font-semibold tracking-[0.16em] text-quantum">
+                    <p className="font-mono text-label tabular-nums text-quantum-soft">
                       {item.step}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-night-ink">{item.label}</p>
-                    <p className="mt-0.5 text-micro leading-4 text-night-ink-soft">{item.copy}</p>
+                    <p className="mt-0.5 text-xs font-semibold text-night-ink">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-4 text-night-ink-soft">{item.copy}</p>
                   </li>
                 ))}
               </ol>
             </div>
 
             {/* Concise operator-key & CLI scope note */}
-            <p className="rounded-lg border border-border bg-canvas-raised px-3.5 py-2.5 text-micro leading-5 text-muted-foreground">
+            <p className="rounded-xl border border-night-edge bg-night/80 px-3.5 py-2.5 text-xs leading-5 text-night-ink-soft">
               Web scans run against server-mounted demo directories, so they
-              need an operator key (see Operator access below) — only if the
+              need an operator key (see Operator access below) only if the
               deployment has one configured; an unconfigured development
               deployment stays open. Verification, risk scoring and compliance
-              evaluation are open to every visitor, no account, no wallet, no
+              evaluation are open to every visitor with no account, wallet, or
               key. For live TLS host scans of your own network, use the{" "}
-              <code className="rounded bg-neutral-surface px-1 py-0.5 font-mono text-label text-foreground">
+              <code className="rounded border border-night-edge bg-night-raised px-1.5 py-0.5 font-mono text-label text-quantum-soft">
                 crypto-inspector
               </code>{" "}
               CLI (quick start in the README).
@@ -87,6 +84,8 @@ export default function ScannerPage() {
           </div>
         }
       />
+
+      <SuiteSubnav current="/scanner" />
 
       <div className="mx-auto max-w-[86rem] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
         <ScannerDashboard />

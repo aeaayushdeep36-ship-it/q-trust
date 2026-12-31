@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CountUp } from "@/components/ui/count-up.client";
 
 /**
  * Regulatory deadline countdown — live day counters to the four canonical
@@ -67,12 +66,11 @@ export function DeadlineCountdown() {
 
   return (
     <div className="mt-10">
-      {/* Horizontal 2026 -> 2035 Temporal Pressure Rail (compositor-only scaleX) */}
-      <div className="mb-4 rounded-xl border border-white/10 bg-night-raised/80 px-4 py-3.5">
-        <div className="mb-2 flex items-center justify-between font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
-          <span>2026 · NOW</span>
-          <span className="hidden sm:inline">NIST IR 8547 · CNSA 2.0 TRANSITION WINDOW</span>
-          <span>2035 · CUTOFF</span>
+      <div className="mb-4 rounded-xl border border-night-edge bg-night-raised px-4 py-3.5">
+        <div className="mb-2 flex items-center justify-between text-xs text-night-ink-soft">
+          <span className="font-mono tabular-nums">2026</span>
+          <span className="hidden sm:inline">NIST IR 8547 &amp; CNSA 2.0 transition window</span>
+          <span className="font-mono tabular-nums">2035 cutoff</span>
         </div>
         <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-night-edge">
           <div
@@ -92,7 +90,7 @@ export function DeadlineCountdown() {
       </div>
 
       <div
-        className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-px overflow-hidden rounded-xl border border-night-edge bg-night-edge sm:grid-cols-2 lg:grid-cols-4"
         data-testid="deadline-countdown"
       >
         {DEADLINES.map((d, i) => {
@@ -105,32 +103,20 @@ export function DeadlineCountdown() {
                 : value < 2200
                   ? "text-[var(--race-weakened)]"
                   : "text-[var(--race-safe)]";
-          const topBarTone =
-            value === null
-              ? "bg-night-edge"
-              : value < 800
-                ? "bg-[var(--race-broken)]"
-                : value < 2200
-                  ? "bg-[var(--race-weakened)]"
-                  : "bg-[var(--race-safe)]";
           return (
-            <div key={d.date} className="relative bg-night p-5">
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${topBarTone}`}
-              />
+            <div key={d.date} className="bg-night p-5">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-label font-bold uppercase tracking-[0.18em] text-night-ink-soft">
+                <span className="text-xs font-semibold text-night-ink-soft">
                   {d.label}
                 </span>
-                <span className="rounded border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-label tabular-nums text-night-ink-soft">
+                <span className="rounded border border-night-edge bg-night-raised px-1.5 py-0.5 font-mono text-label tabular-nums text-night-ink-soft">
                   {d.date.slice(0, 4)}
                 </span>
               </div>
               <div
                 className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${tone}`}
               >
-                {value === null ? "––––" : <CountUp to={value} format="grouped" duration={0.9} />}
+                {value === null ? "––––" : value.toLocaleString("en-US")}
                 {value !== null && (
                   <span className="ml-1.5 text-xs font-normal text-night-ink-soft">
                     days
@@ -138,7 +124,7 @@ export function DeadlineCountdown() {
                 )}
               </div>
               <p className="mt-3 text-xs leading-5 text-night-ink-soft">{d.copy}</p>
-              <p className="mt-2 font-mono text-label font-medium uppercase tracking-[0.12em] text-night-ink-soft">
+              <p className="mt-2 text-label text-night-ink-soft">
                 {d.source}
               </p>
             </div>
@@ -149,7 +135,7 @@ export function DeadlineCountdown() {
         {soonest !== null
           ? `${soonest.toLocaleString("en-US")} days until the first binding date. Counters are computed live in your browser.`
           : "Counters are computed live in your browser."}{" "}
-        IR 8547 was finalized on 2026-10-27 — the 2030/2035 dates are now
+        IR 8547 was finalized on 2026-10-27, making the 2030/2035 dates
         official NIST guidance. The window, not the day, is the point.
       </p>
     </div>

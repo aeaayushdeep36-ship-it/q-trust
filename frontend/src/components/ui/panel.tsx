@@ -39,20 +39,27 @@ import { cn } from "@/lib/utils";
 
 type HeadingTag = "h2" | "h3" | "h4";
 
-/** Card surface: border, raised background, small shadow. */
+/** Card surface: architectural border, raised background, subtle token shadow. */
 export const Panel = React.forwardRef<
   HTMLElement,
-  React.HTMLAttributes<HTMLElement>
->(({ className, ...props }, ref) => (
+  React.HTMLAttributes<HTMLElement> & { tone?: "light" | "night" }
+>(({ className, tone = "light", ...props }, ref) => (
   <section
     ref={ref}
-    className={cn("rounded-xl border border-border bg-card shadow-sm", className)}
+    data-surface={tone === "night" ? "night" : undefined}
+    className={cn(
+      "overflow-hidden rounded-2xl border transition-colors duration-[var(--dur-micro)] ease-brand",
+      tone === "night"
+        ? "border-night-edge-strong bg-night-raised text-night-ink shadow-[var(--shadow-header-night)]"
+        : "border-border bg-card shadow-[var(--shadow-control-light)]",
+      className,
+    )}
     {...props}
   />
 ));
 Panel.displayName = "Panel";
 
-/** Header strip: title group on the left, actions on the right. */
+/** Header strip: recessed architectural band with title group on the left, actions on the right. */
 export function PanelHeader({
   className,
   ...props
@@ -60,7 +67,7 @@ export function PanelHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4",
+        "flex flex-wrap items-start justify-between gap-3 border-b border-border bg-canvas/65 px-5 py-4",
         className,
       )}
       {...props}
@@ -89,7 +96,7 @@ export function PanelTitle({
   return (
     <Tag
       className={cn(
-        "font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground",
+        "inline-flex items-center gap-2 font-mono text-label font-semibold uppercase tracking-[0.16em] text-foreground",
         className,
       )}
       {...props}

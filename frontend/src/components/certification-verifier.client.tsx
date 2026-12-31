@@ -234,26 +234,61 @@ export function CertificationVerifier({
         </PanelHeader>
 
         <PanelBody>
-          <label
-            htmlFor={`${inputId}-bundle`}
-            className="block text-sm font-medium text-foreground"
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={`${inputId}-bundle`}
+              className="block text-sm font-medium text-foreground"
+            >
+              Bundle JSON
+            </label>
+            <div className="flex items-center gap-2 font-mono text-label tabular-nums text-muted-foreground">
+              <span>{text.length.toLocaleString()} chars</span>
+              {text.trim().length > 0 ? (
+                <StatusPill
+                  tone={(() => {
+                    try {
+                      parseBundle(text);
+                      return "success";
+                    } catch {
+                      return "warning";
+                    }
+                  })()}
+                >
+                  {(() => {
+                    try {
+                      parseBundle(text);
+                      return "JSON valid";
+                    } catch {
+                      return "JSON incomplete";
+                    }
+                  })()}
+                </StatusPill>
+              ) : null}
+            </div>
+          </div>
+          <div
+            data-surface="night"
+            className="mt-2 overflow-hidden rounded-xl border border-night-edge-strong bg-night"
           >
-            Bundle JSON
-          </label>
-          <textarea
-            id={`${inputId}-bundle`}
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              if (error) setError(null);
-            }}
-            rows={12}
-            spellCheck={false}
-            placeholder={'{ "schema": "qtrust.certification.v1", ... }'}
-            aria-describedby={error ? `${errorId} ${inputId}-help` : `${inputId}-help`}
-            aria-invalid={error ? true : undefined}
-            className="mt-2 w-full resize-y rounded-xl border border-border bg-card px-3 py-3 font-mono text-micro leading-5 text-foreground placeholder:text-muted-foreground transition focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/25 aria-[invalid=true]:border-danger"
-          />
+            <div className="flex items-center justify-between border-b border-night-edge bg-night-raised px-3.5 py-2 font-mono text-label text-night-ink-soft">
+              <span className="text-quantum-soft">qtrust.certification.v1</span>
+              <span>offline canonical verifier</span>
+            </div>
+            <textarea
+              id={`${inputId}-bundle`}
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                if (error) setError(null);
+              }}
+              rows={12}
+              spellCheck={false}
+              placeholder={'{ "schema": "qtrust.certification.v1", ... }'}
+              aria-describedby={error ? `${errorId} ${inputId}-help` : `${inputId}-help`}
+              aria-invalid={error ? true : undefined}
+              className="scrollbar-thin block w-full resize-y bg-transparent px-3.5 py-3 font-mono text-micro leading-5 text-night-ink placeholder:text-night-ink-faint focus:outline-none aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-inset aria-[invalid=true]:ring-night-danger"
+            />
+          </div>
           <p id={`${inputId}-help`} className="mt-2 text-micro leading-5 text-muted-foreground">
             The bundle is self-contained: evidence records, Merkle root and
             signature travel with it. Verification runs offline unless you
@@ -363,7 +398,7 @@ export function CertificationVerifier({
               type="button"
               onClick={() => void verify()}
               disabled={pending || text.trim().length === 0}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-qtrust-600 px-5 py-3 text-sm font-semibold text-white transition motion-reduce:transition-none hover:bg-qtrust-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-qtrust-600 px-5 py-3 text-sm font-semibold text-white transition duration-[var(--dur-micro)] ease-brand hover:bg-qtrust-700 active:scale-[0.98] disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
             >
               <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
               {pending ? "Verifying…" : "Verify bundle"}
@@ -393,7 +428,7 @@ export function CertificationVerifier({
 
       <div aria-live="polite" aria-atomic="false">
         {result ? (
-          <Panel aria-labelledby={`${inputId}-result`}>
+          <Panel aria-labelledby={`${inputId}-result`} className="panel-in">
             <PanelHeader>
               <PanelHeading>
                 <PanelTitle id={`${inputId}-result`}>Verification result</PanelTitle>
@@ -414,19 +449,19 @@ export function CertificationVerifier({
               <dl className="grid grid-cols-1 gap-4 text-micro sm:grid-cols-2">
                 <div>
                   <dt className="text-muted-foreground">Bundle ID</dt>
-                  <dd className="mt-1 break-all font-mono tabular-nums text-foreground">
+                  <dd className="mt-1 break-all font-mono tabular-nums slashed-zero text-foreground">
                     {result.bundle_id ?? "—"}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Issuer</dt>
-                  <dd className="mt-1 break-all font-mono text-foreground">
+                  <dd className="mt-1 break-all font-mono tabular-nums slashed-zero text-foreground">
                     {result.issuer ?? "—"}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Subject</dt>
-                  <dd className="mt-1 break-all font-mono text-foreground">
+                  <dd className="mt-1 break-all font-mono tabular-nums slashed-zero text-foreground">
                     {result.subject ?? "—"}
                   </dd>
                 </div>
@@ -473,11 +508,18 @@ export function CertificationVerifier({
                 <h4 className="font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Checks
                 </h4>
-                <ul className="mt-3 space-y-3">
-                  {CHECKS.map((check) => {
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {CHECKS.map((check, idx) => {
                     const passed = result.checked[check.key];
                     return (
-                      <li key={check.key} className="flex items-start gap-3">
+                      <li
+                        key={check.key}
+                        className={`flex items-start gap-3 rounded-xl border p-3.5 ${
+                          passed
+                            ? "border-success-border bg-success-surface/65"
+                            : "border-danger-border bg-danger-surface/65"
+                        }`}
+                      >
                         <span
                           className={
                             passed
@@ -494,6 +536,9 @@ export function CertificationVerifier({
                         </span>
                         <div className="min-w-0">
                           <p className="text-micro font-medium text-foreground">
+                            <span className="mr-1.5 font-mono text-label tabular-nums text-muted-foreground">
+                              0{idx + 1}
+                            </span>
                             {check.label}
                             <span className="sr-only">
                               {passed ? ": passed" : ": failed"}
@@ -501,14 +546,14 @@ export function CertificationVerifier({
                             <span
                               className={
                                 passed
-                                  ? "ml-2 font-normal text-success"
-                                  : "ml-2 font-normal text-danger"
+                                  ? "ml-2 font-mono text-label font-semibold uppercase text-success"
+                                  : "ml-2 font-mono text-label font-semibold uppercase text-danger"
                               }
                             >
                               {passed ? "Passed" : "Failed"}
                             </span>
                           </p>
-                          <p className="text-micro leading-5 text-muted-foreground">
+                          <p className="mt-1 text-micro leading-5 text-muted-foreground">
                             {check.detail}
                           </p>
                         </div>

@@ -231,32 +231,22 @@ export function MigrationRace() {
           type="button"
           onClick={play}
           disabled={running && !finished}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-night-edge bg-night-raised px-4 py-2 text-xs font-semibold text-night-ink transition hover:border-quantum-soft hover:bg-night active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-night-edge-strong bg-night-raised px-4 py-2 text-xs font-semibold text-night-ink transition duration-[var(--dur-micro)] ease-brand hover:border-quantum-soft hover:bg-night active:scale-[0.98] disabled:active:scale-100 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum disabled:opacity-50"
         >
           {finished ? "Replay the race" : running ? "Racing…" : "Play the race"}
         </button>
       </div>
 
-      {/* Telemetry Lab Console Frame */}
-      <figure className="relative mt-5 overflow-hidden rounded-2xl border border-night-edge bg-night-raised shadow-2xl">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/65 to-transparent"
-        />
-
-        {/* Console Instrument Header Bar */}
+      <figure className="relative mt-5 overflow-hidden rounded-xl border border-night-edge bg-night-raised">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-night-edge bg-night/50 px-5 py-3">
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-label">
-            <span className="inline-flex items-center gap-2 font-semibold uppercase tracking-[0.18em] text-quantum-soft">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-quantum-soft" />
-              QRD.SIM // 1.0
-            </span>
-            <span aria-hidden="true" className="text-white/20">·</span>
-            <span className="rounded-md border border-white/10 bg-night px-2 py-0.5 text-night-ink-soft">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="font-medium text-night-ink">Migration simulator</span>
+            <span aria-hidden="true" className="text-night-ink-faint">·</span>
+            <span className="rounded-md border border-night-edge bg-night px-2 py-0.5 font-mono text-night-ink-soft">
               {estate.name}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-quantum-soft/30 bg-quantum-soft/10 px-3 py-0.5 font-mono text-label font-semibold tabular-nums text-quantum-soft">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-quantum-soft/30 bg-quantum-soft/10 px-2.5 py-0.5 font-mono text-label font-semibold tabular-nums text-quantum-soft">
             {liveDeltaPct > 0 ? `-${liveDeltaPct}% QRD saved` : "0.0% QRD saved"}
           </span>
         </div>

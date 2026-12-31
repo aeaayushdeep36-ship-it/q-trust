@@ -29,7 +29,7 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
   } = state;
 
   return (
-    <Tabs.Content value="compliance" className="mt-5 focus-visible:outline-none">
+    <Tabs.Content value="compliance" className="panel-in mt-5 focus-visible:outline-none">
       <Panel
         index="03 / policy"
         title="Compliance Assessment"
@@ -108,6 +108,7 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                         strokeWidth="2.5"
                         strokeDasharray={`${complianceReport.scorePercent} ${100 - complianceReport.scorePercent}`}
                         strokeLinecap="round"
+                        className="transition-[stroke-dasharray] duration-[var(--dur-gauge)] ease-instrument motion-reduce:transition-none"
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">

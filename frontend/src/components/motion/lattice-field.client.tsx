@@ -52,8 +52,8 @@ interface PacketSpec {
 }
 
 const FOV = 620;
-const QUIET_ZONE_X_RATIO = 0.44;
-const QUIET_ZONE_MAX_ALPHA = 0.14;
+const QUIET_ZONE_X_RATIO = 0.3;
+const QUIET_ZONE_MAX_ALPHA = 0.18;
 const MAX_TILT_RAD = (14 * Math.PI) / 180;
 const POINTER_LERP = 0.065;
 const PULSE_PERIOD_MS = 5500;
@@ -287,20 +287,20 @@ export function LatticeField({ className = "" }: { className?: string }) {
       currentTiltX += (targetTiltX - currentTiltX) * POINTER_LERP;
       currentTiltY += (targetTiltY - currentTiltY) * POINTER_LERP;
 
-      const cx = mobile ? width * 0.5 : width * 0.72;
-      const cy = mobile ? height * 0.58 : height * 0.46;
-      const outerR = mobile ? 145 : 215;
-      const innerR = outerR * 0.34;
-      const orbitScale = mobile ? 0.68 : 1;
+      const cx = mobile ? width * 0.5 : width * 0.54;
+      const cy = mobile ? height * 0.52 : height * 0.46;
+      const outerR = mobile ? 155 : 245;
+      const innerR = outerR * 0.35;
+      const orbitScale = mobile ? 0.72 : 1.06;
 
       const baseRotY = now * 0.00018 + currentTiltY;
       const baseRotX = 0.28 + Math.sin(now * 0.00011) * 0.08 + currentTiltX;
       const baseRotZ = Math.cos(now * 0.00009) * 0.06;
 
-      // Soft focal radial aura confined right of the H1 quiet zone
-      const aura = ctx.createRadialGradient(cx, cy, outerR * 0.08, cx, cy, outerR * 1.9);
-      aura.addColorStop(0, "rgba(34, 211, 238, 0.11)");
-      aura.addColorStop(0.5, "rgba(34, 211, 238, 0.04)");
+      // Soft focal radial aura centered on the open hero observatory corridor
+      const aura = ctx.createRadialGradient(cx, cy, outerR * 0.08, cx, cy, outerR * 2.0);
+      aura.addColorStop(0, "rgba(34, 211, 238, 0.16)");
+      aura.addColorStop(0.5, "rgba(34, 211, 238, 0.06)");
       aura.addColorStop(1, "rgba(2, 6, 23, 0)");
       ctx.fillStyle = aura;
       ctx.fillRect(width * QUIET_ZONE_X_RATIO, 0, width * (1 - QUIET_ZONE_X_RATIO), height);
@@ -337,9 +337,9 @@ export function LatticeField({ className = "" }: { className?: string }) {
             cx + p1.x,
             cy + p1.y,
             "34, 211, 238",
-            isBack ? 0.1 : 0.24,
+            isBack ? 0.14 : 0.34,
             width,
-            isBack ? 0.75 : 1.05,
+            isBack ? 0.85 : 1.25,
           );
         }
       }
@@ -347,7 +347,7 @@ export function LatticeField({ className = "" }: { className?: string }) {
       // L3b: 5.5s concentric hexagon verification pulse
       const pulseProgress = (now % PULSE_PERIOD_MS) / PULSE_PERIOD_MS;
       const pulseRadius = outerR * (0.45 + pulseProgress * 1.45);
-      const pulseBaseAlpha = Math.sin(pulseProgress * Math.PI) * 0.24;
+      const pulseBaseAlpha = Math.sin(pulseProgress * Math.PI) * 0.32;
       if (pulseBaseAlpha > 0.01) {
         for (let s = 0; s < 6; s += 1) {
           const a0 = (s * Math.PI) / 3 - Math.PI / 6;
@@ -384,7 +384,7 @@ export function LatticeField({ className = "" }: { className?: string }) {
         const pc = octaProj[c];
         const midX = (pa.x + pb.x + pc.x) / 3;
         const depthFactor = Math.max(0, Math.min(1, (1 - faceOrder[f].z) * 0.5));
-        const faceAlpha = quietAlpha(midX, 0.04 + depthFactor * 0.07, width);
+        const faceAlpha = quietAlpha(midX, 0.06 + depthFactor * 0.1, width);
 
         ctx.beginPath();
         ctx.moveTo(pa.x, pa.y);
@@ -395,7 +395,7 @@ export function LatticeField({ className = "" }: { className?: string }) {
         ctx.fill();
       }
 
-      // Outer octahedron wireframe edges (front 0.55α, back 0.18α)
+      // Outer octahedron wireframe edges (front 0.68α, back 0.24α)
       for (let e = 0; e < OCTA_EDGES.length; e += 1) {
         const [a, b] = OCTA_EDGES[e];
         const pa = octaProj[a];
@@ -408,9 +408,9 @@ export function LatticeField({ className = "" }: { className?: string }) {
           pb.x,
           pb.y,
           "34, 211, 238",
-          isFront ? 0.55 : 0.18,
+          isFront ? 0.68 : 0.24,
           width,
-          isFront ? 1.45 : 0.9,
+          isFront ? 1.7 : 1.0,
         );
       }
 
@@ -433,9 +433,9 @@ export function LatticeField({ className = "" }: { className?: string }) {
           pb.x,
           pb.y,
           "103, 232, 249",
-          isFront ? 0.28 : 0.11,
+          isFront ? 0.38 : 0.15,
           width,
-          0.75,
+          0.85,
         );
       }
 
@@ -531,7 +531,7 @@ export function LatticeField({ className = "" }: { className?: string }) {
         preserveAspectRatio="xMidYMid slice"
         className={`pointer-events-none hidden motion-reduce:block ${className}`}
       >
-        <g transform="translate(864 332)" className="text-quantum">
+        <g transform="translate(648 320)" className="text-quantum">
           <ellipse
             cx="0"
             cy="0"

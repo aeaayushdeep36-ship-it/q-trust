@@ -5,8 +5,6 @@ import Link from "next/link";
 import { CHAIN } from "@/lib/config";
 import { API_BASE_URL } from "@/lib/api";
 import { TESTS_AND_AUDITS } from "@/lib/public-stats";
-import { Reveal } from "@/components/scroll-effects.client";
-import { CountUp } from "@/components/ui/count-up.client";
 import { BeakerIcon, ChartBarIcon, ClockIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
 
 interface HealthPayload {
@@ -51,9 +49,9 @@ function writeCachedHealth(health: HealthPayload): void {
 
 export function StatsTicker() {
   return (
-    <div className="overflow-hidden border-y border-night-edge bg-night-raised px-5 py-3 text-center font-mono text-label font-semibold uppercase tracking-[0.22em] text-night-ink-soft">
-      {CHAIN.name} · ID {CHAIN.id}{" "}
-      <span className="mx-3 text-quantum-soft" aria-hidden="true">●</span>{" "}
+    <div className="overflow-hidden border-y border-night-edge bg-night-raised px-5 py-2.5 text-center text-xs text-night-ink-soft">
+      <span className="font-mono tabular-nums slashed-zero text-night-ink">{CHAIN.name} · ID {CHAIN.id}</span>
+      <span className="mx-2.5 text-night-ink-faint" aria-hidden="true">·</span>
       Public verification layer · Hash-only on-chain
     </div>
   );
@@ -112,7 +110,7 @@ export function PublicStatsClient() {
   const stats = [
     {
       label: "Tests and audits",
-      value: <CountUp to={TESTS_AND_AUDITS} />,
+      value: TESTS_AND_AUDITS.toLocaleString(),
       sub: "Contract, inspector, SDK, and backend coverage",
       icon: BeakerIcon,
     },
@@ -128,63 +126,52 @@ export function PublicStatsClient() {
     <section className="border-y border-night-edge bg-night text-night-ink" aria-labelledby="stats-heading">
       <StatsTicker />
       <div className="mx-auto max-w-[88rem] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-        <div className="relative overflow-hidden rounded-2xl border border-night-edge bg-night-raised p-6 shadow-2xl sm:p-8 lg:p-10">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/65 to-transparent"
-          />
-
+        <div className="rounded-xl border border-night-edge bg-night-raised p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2
                 id="stats-heading"
-                className="eyebrow-rule font-mono text-micro font-bold uppercase tracking-[0.26em] text-quantum-soft"
+                className="text-2xl font-semibold tracking-tight text-night-ink"
               >
                 The system, in public
               </h2>
-              <p className="mt-3 text-sm text-night-ink-soft">
+              <p className="mt-2 text-sm text-night-ink-soft">
                 Signals that make the protocol inspectable before it is trusted.
               </p>
             </div>
             <span
-              className={`inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs ${
+              className={`inline-flex w-fit items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-xs ${
                 isLive
                   ? "border-quantum-soft/45 bg-quantum-soft/10 text-quantum-soft"
                   : "border-night-edge bg-night text-night-ink-soft"
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${isLive ? "bg-quantum-soft" : "bg-night-ink-faint"}`}
-                aria-hidden="true"
-              />
               {isLive ? "API live" : error ? "API unavailable" : "Checking API…"}
-              <ClockIcon className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+              <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </div>
 
-          <Reveal variant="rise">
-            <dl className="mt-8 grid border-y border-white/10 sm:grid-cols-2">
-              {stats.map((stat, index) => (
-                <div
-                  key={stat.label}
-                  className={`py-7 sm:px-6 lg:py-8 ${
-                    index % 2 === 1 ? "border-t border-white/10 sm:border-l sm:border-t-0" : "sm:pl-0"
-                  }`}
-                >
-                  <dt className="flex items-center gap-2 font-mono text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
-                    <stat.icon className="h-3.5 w-3.5 text-quantum-soft" aria-hidden="true" />
-                    {stat.label}
-                  </dt>
-                  <dd className="mt-4 font-mono text-3xl font-semibold tracking-[-0.04em] text-night-ink tabular-nums sm:text-4xl">
-                    {stat.value}
-                  </dd>
-                  <dd className="mt-2 max-w-[18rem] text-xs leading-5 text-night-ink-soft">
-                    {stat.sub}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
+          <dl className="mt-8 grid border-y border-night-edge sm:grid-cols-2">
+            {stats.map((stat, index) => (
+              <div
+                key={stat.label}
+                className={`py-7 sm:px-6 lg:py-8 ${
+                  index % 2 === 1 ? "border-t border-night-edge sm:border-l sm:border-t-0" : "sm:pl-0"
+                }`}
+              >
+                <dt className="flex items-center gap-2 text-xs font-medium text-night-ink-soft">
+                  <stat.icon className="h-3.5 w-3.5 text-quantum-soft" aria-hidden="true" />
+                  {stat.label}
+                </dt>
+                <dd className="mt-3 font-mono text-3xl font-semibold tracking-[-0.04em] text-night-ink tabular-nums sm:text-4xl">
+                  {stat.value}
+                </dd>
+                <dd className="mt-2 max-w-[18rem] text-xs leading-5 text-night-ink-soft">
+                  {stat.sub}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs text-night-ink-soft">
             <Link
@@ -201,8 +188,7 @@ export function PublicStatsClient() {
               <ShieldCheckIcon className="h-3.5 w-3.5 text-quantum-soft" aria-hidden="true" />
               Verify an asset
             </Link>
-            <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-wider">
-              <span className="h-1.5 w-1.5 rounded-full bg-quantum-soft" aria-hidden="true" />
+            <span className="text-xs text-night-ink-soft">
               Same-origin API proxy
             </span>
           </div>

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
-import { PageHero } from "@/components/ui/page-hero";
-import { VideoFrame } from "@/components/ui/video-frame";
+import { ScrollProgress } from "@/components/scroll-effects.client";
 import { HorizontalTour } from "@/components/motion/horizontal-tour.client";
-import { MagneticButton } from "@/components/motion/magnetic-button.client";
 import { ArrowRightIcon } from "@/app/icons";
+import { DemoWalkthroughPlayer } from "./demo-walkthrough.client";
 
 export const metadata: Metadata = {
   title: "Product demo",
@@ -14,8 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/demo" },
 };
 
-/* Clip copy is owned here (server) and passed verbatim into the tour — the
-   client component is presentation-only. */
 const TOUR = [
   {
     src: "/media/02-scan.mp4",
@@ -25,7 +21,7 @@ const TOUR = [
   {
     src: "/media/03-risk.mp4",
     title: "Quantum risk scores",
-    copy: "Rank assets by algorithm, reachability, sensitivity, and migration impact — not just a scary list.",
+    copy: "Rank assets by algorithm, reachability, sensitivity, and migration impact rather than a flat list.",
   },
   {
     src: "/media/04-compliance.mp4",
@@ -40,7 +36,7 @@ const TOUR = [
   {
     src: "/media/01-verify.mp4",
     title: "Verify on-chain",
-    copy: "Anchor evidence hashes to Base and let anyone verify the record — no wallet, no account.",
+    copy: "Anchor evidence hashes to Base and let anyone verify the record with no wallet or account.",
   },
   {
     src: "/media/06-wallet.mp4",
@@ -54,169 +50,80 @@ const TOUR = [
   },
 ];
 
-const CHAPTERS = [
-  { time: "00:00", label: "Scan" },
-  { time: "00:40", label: "Risk" },
-  { time: "01:20", label: "Compliance" },
-  { time: "02:00", label: "Roadmap" },
-  { time: "02:40", label: "Verify" },
-];
-
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-micro font-semibold uppercase tracking-[0.28em] text-quantum-soft">
-      {children}
-    </p>
-  );
-}
-
 export default function DemoPage() {
   return (
     <div className="bg-night text-night-ink">
       <ScrollProgress />
       <main>
-        {/* Hero */}
-        <PageHero
-          tone="night"
-          eyebrow="Product demo"
-          title={
-            <>
-              See Q-Trust run, <span className="text-quantum-soft">end to end.</span>
-            </>
-          }
-          subtitle="A three-minute narrated walkthrough of the full loop — discovery, scoring, compliance, roadmap, and on-chain proof — followed by a feature-by-feature tour. No sign-up required to watch."
-        />
-
-        {/* Full walkthrough — Cinema-Framed Showcase Bay */}
-        <section className="bg-night" aria-labelledby="walkthrough-heading">
-          <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-            <Reveal>
-              <div className="mb-8 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-end">
-                <div>
-                  <Eyebrow>The full loop</Eyebrow>
-                  <h2
-                    id="walkthrough-heading"
-                    className="mt-5 max-w-xl text-3xl font-semibold tracking-[-0.05em] sm:text-4xl"
-                  >
-                    From an invisible crypto estate to a verifiable record.
-                  </h2>
-                </div>
-                <p className="max-w-sm text-sm leading-6 text-night-ink-soft">
-                  The same surface your security team, engineering, and auditors
-                  use — shown in one continuous session.
+        {/* Unified above-the-fold dark theater hero + 3-minute walkthrough */}
+        <section
+          className="qt-dot-grid border-b border-night-edge bg-night"
+          aria-labelledby="demo-hero-heading"
+        >
+          <div className="mx-auto max-w-[88rem] px-5 pb-14 pt-10 sm:px-8 sm:pt-12 lg:px-12 lg:pb-16">
+            <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <h1
+                  id="demo-hero-heading"
+                  className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-5xl"
+                >
+                  See Q-Trust run end to end.
+                </h1>
+                <p className="mt-3 text-sm leading-6 text-night-ink-soft sm:text-base sm:leading-7">
+                  Watch discovery, risk scoring, compliance, migration planning, and on-chain
+                  attestation in one continuous session — then scroll for the feature-by-feature tour.
                 </p>
               </div>
-            </Reveal>
-
-            <Reveal delay={100}>
-              <div className="relative overflow-hidden rounded-3xl border border-night-edge bg-night-raised shadow-2xl shadow-black/40">
-                {/* Top cyan specular hairline */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-quantum-soft/80 to-transparent"
-                />
-                {/* Instrument header bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-night-edge px-5 py-3 font-mono text-label uppercase tracking-[0.2em] text-night-ink-soft">
-                  <span className="inline-flex items-center gap-2 text-quantum-soft">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-quantum-soft"
-                    />
-                    DEMO.BAY // 03:00 FULL LOOP
-                  </span>
-                  <span className="text-night-ink-soft">1080P · NARRATED</span>
-                </div>
-
-                {/* Video frame */}
-                <div className="p-3 sm:p-5">
-                  <VideoFrame
-                    src="/media/qtrust-demo.mp4"
-                    title="Q-Trust full product walkthrough"
-                    className="aspect-video"
-                  >
-                    Full narrated walkthrough — discovery → scoring → compliance →
-                    roadmap → on-chain attestation.
-                  </VideoFrame>
-                </div>
-
-                {/* 5-chapter strip */}
-                <ol
-                  aria-label="Walkthrough chapters"
-                  className="grid grid-cols-2 border-t border-night-edge sm:grid-cols-5"
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/scanner"
+                  className="inline-flex items-center gap-2 rounded-lg bg-quantum-soft px-5 py-2.5 text-sm font-semibold text-night transition duration-[var(--dur-micro)] ease-brand hover:bg-quantum active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                 >
-                  {CHAPTERS.map((chapter, index) => (
-                    <li
-                      key={chapter.time}
-                      className={`px-4 py-3 font-mono text-label ${
-                        index > 0 ? "border-t border-night-edge sm:border-l sm:border-t-0" : ""
-                      }`}
-                    >
-                      <span className="block tracking-[0.16em] text-quantum-soft">
-                        {chapter.time}
-                      </span>
-                      <span className="mt-0.5 block font-sans text-xs font-medium text-night-ink">
-                        {chapter.label}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                  Try the scanner
+                  <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/v"
+                  className="inline-flex items-center gap-2 rounded-lg border border-night-edge-strong bg-night-raised px-5 py-2.5 text-sm font-semibold text-night-ink transition duration-[var(--dur-micro)] ease-brand hover:border-quantum-soft/60 hover:text-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                >
+                  Verify a record
+                </Link>
               </div>
-            </Reveal>
+            </div>
+
+            <DemoWalkthroughPlayer />
           </div>
         </section>
 
-        {/* Feature tour — pinned horizontal on desktop, plain grid otherwise. */}
         <HorizontalTour clips={TOUR} heading={<>One system for the whole migration.</>} />
 
-        {/* CTA — Obsidian Architectural Grid Frame */}
         <section className="bg-night text-night-ink" aria-labelledby="demo-cta-heading">
-          <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-            <Reveal>
-              <div className="relative overflow-hidden rounded-3xl border border-night-edge bg-night-raised px-6 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
-                <div
-                  className="hero-grid pointer-events-none absolute inset-0 opacity-40"
-                  aria-hidden="true"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum-soft/60 to-transparent"
-                />
-                <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-                  <div>
-                    <Eyebrow>Next step</Eyebrow>
-                    <h2
-                      id="demo-cta-heading"
-                      className="mt-4 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
-                    >
-                      Watch it once.{" "}
-                      <span className="text-night-ink-soft">
-                        Then run it on your own estate.
-                      </span>
-                    </h2>
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    <MagneticButton>
-                      <Link
-                        href="/scanner"
-                        className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                      >
-                        Run a scan{" "}
-                        <ArrowRightIcon
-                          className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </MagneticButton>
-                    <Link
-                      href="/dashboard"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold text-night-ink transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      Launch app
-                    </Link>
-                  </div>
+          <div className="mx-auto max-w-[88rem] px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
+            <div className="rounded-2xl border border-night-edge-strong bg-night-raised px-6 py-10 sm:px-10 sm:py-12 lg:px-12">
+              <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+                <h2
+                  id="demo-cta-heading"
+                  className="max-w-3xl text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-4xl"
+                >
+                  Watch it once. Then run it on your own estate.
+                </h2>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/scanner"
+                    className="inline-flex items-center gap-2.5 rounded-lg bg-quantum-soft px-6 py-3 text-sm font-semibold text-night transition duration-[var(--dur-micro)] ease-brand hover:bg-quantum active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft motion-reduce:transition-none"
+                  >
+                    Run a scan{" "}
+                    <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/dashboard"
+                    className="inline-flex items-center gap-2 rounded-lg border border-night-edge-strong px-6 py-3 text-sm font-semibold text-night-ink transition duration-[var(--dur-micro)] ease-brand hover:border-night-ink-soft hover:bg-night active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft motion-reduce:transition-none"
+                  >
+                    Launch app
+                  </Link>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>

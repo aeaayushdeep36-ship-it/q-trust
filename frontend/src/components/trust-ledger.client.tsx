@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchEvidenceLedger,
   fetchTrustLedger,
@@ -20,7 +20,7 @@ import {
   PanelTitle,
   SectionHeading,
 } from "@/components/ui/panel";
-import { CountUp } from "@/components/ui/count-up.client";
+
 import { StatusPill } from "@/components/ui/status-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRightIcon, ArrowTopRightOnSquareIcon, ShieldCheckIcon, XCircleIcon } from "@/app/icons";
@@ -42,6 +42,8 @@ export function TrustLedgerView() {
   const [chainValid, setChainValid] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [offlineFallback, setOfflineFallback] = useState(false);
+  const [registryFilter, setRegistryFilter] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const loadLedger = useCallback(async (showSpinner: boolean) => {
     if (showSpinner) setLoading(true);
@@ -83,11 +85,32 @@ export function TrustLedgerView() {
     };
   }, []);
 
+  async function copyValue(key: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      // Clipboard unavailable.
+    }
+  }
+
   const explorerUrl =
     snapshot?.chain.explorer_url ??
     CHAIN.blockExplorers?.default?.url ??
     "https://sepolia.basescan.org";
-  const registries = snapshot?.contracts.registries ?? BASE_SEPOLIA_FALLBACK_CONTRACTS;
+  const registries = useMemo(
+    () => snapshot?.contracts.registries ?? BASE_SEPOLIA_FALLBACK_CONTRACTS,
+    [snapshot],
+  );
+  const filteredRegistries = useMemo(() => {
+    const q = registryFilter.trim().toLowerCase();
+    if (!q) return registries;
+    return registries.filter(
+      (reg) =>
+        reg.name.toLowerCase().includes(q) || reg.address.toLowerCase().includes(q),
+    );
+  }, [registries, registryFilter]);
   const seeded = demoRecords.records.filter((r) => r.assetId);
 
   return (
@@ -97,90 +120,115 @@ export function TrustLedgerView() {
           role="status"
           className="rounded-xl border border-warning-border bg-warning-surface px-4 py-3 text-xs text-warning"
         >
-          Live backend API is currently offline — showing committed Base Sepolia deployment metadata and seeded on-chain records.
+          Live backend API is currently offline. Showing committed Base Sepolia deployment metadata and seeded on-chain records.
         </div>
       ) : null}
 
-      {/* Top telemetry summary */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Panel className="card-lift">
-          <PanelBody>
-            <PanelTitle>01 / Protocol contracts</PanelTitle>
-            <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
-              <CountUp to={snapshot?.contracts.total_protocol_contracts ?? 11} />
+      {/* Unified dark instrument telemetry strip */}
+      <section
+        aria-label="Trust ledger telemetry"
+        data-surface="night"
+        className="overflow-hidden rounded-2xl border border-night-edge-strong bg-night text-night-ink shadow-[var(--shadow-header-night)]"
+      >
+        <div className="grid divide-y divide-night-edge sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
+                Protocol contracts
+              </span>
+              <span className="font-mono text-label tabular-nums text-quantum-soft">01</span>
+            </div>
+            <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-white">
+              {snapshot?.contracts.total_protocol_contracts ?? 11}
             </p>
-            <p className="mt-1 text-micro text-muted-foreground">
+            <p className="mt-1 text-xs text-night-ink-soft">
               UUPS registries · 7-day timelock governance
             </p>
-          </PanelBody>
-        </Panel>
-        <Panel className="card-lift">
-          <PanelBody>
-            <PanelTitle>02 / Evidence chain</PanelTitle>
+          </div>
+
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
+                Evidence chain
+              </span>
+              <span className="font-mono text-label tabular-nums text-quantum-soft">02</span>
+            </div>
             {loading ? (
-              <Skeleton className="mt-2 h-8 w-28" />
+              <Skeleton className="mt-2 h-8 w-28 bg-night-elevated" />
             ) : (
               <>
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="font-mono text-3xl font-semibold text-foreground tabular-nums">
-                    <CountUp to={snapshot?.evidence_chain.length ?? entries.length} />
+                <div className="mt-2 flex items-center gap-2.5">
+                  <span className="font-display text-3xl font-semibold tabular-nums text-white">
+                    {snapshot?.evidence_chain.length ?? entries.length}
                   </span>
                   {chainValid === true ? (
-                    <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3 w-3" />}>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-night-success/30 bg-night-success-surface px-2 py-0.5 font-mono text-label font-medium text-night-success">
+                      <ShieldCheckIcon className="h-3 w-3" aria-hidden="true" />
                       intact
-                    </StatusPill>
+                    </span>
                   ) : chainValid === false ? (
-                    <StatusPill tone="danger" icon={<XCircleIcon className="h-3 w-3" />}>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-night-danger/30 bg-night-danger-surface px-2 py-0.5 font-mono text-label font-medium text-night-danger">
+                      <XCircleIcon className="h-3 w-3" aria-hidden="true" />
                       tampered
-                    </StatusPill>
+                    </span>
                   ) : (
-                    <StatusPill tone="neutral">offline</StatusPill>
+                    <span className="inline-flex items-center rounded-full border border-night-edge-strong bg-night-raised px-2 py-0.5 font-mono text-label text-night-ink-soft">
+                      offline
+                    </span>
                   )}
                 </div>
-                <p className="mt-1 text-micro text-muted-foreground">
+                <p className="mt-1 text-xs text-night-ink-soft">
                   SHA-256 hash-linked entries ({snapshot?.evidence_chain.mode ?? "jsonl"})
                 </p>
               </>
             )}
-          </PanelBody>
-        </Panel>
-        <Panel className="card-lift">
-          <PanelBody>
-            <PanelTitle>03 / Recorded scans</PanelTitle>
+          </div>
+
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
+                Recorded scans
+              </span>
+              <span className="font-mono text-label tabular-nums text-quantum-soft">03</span>
+            </div>
             {loading ? (
-              <Skeleton className="mt-2 h-8 w-24" />
+              <Skeleton className="mt-2 h-8 w-24 bg-night-elevated" />
             ) : (
               <>
-                <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
-                  <CountUp to={snapshot?.scan_stats.totalScans ?? 0} />
+                <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-white">
+                  {snapshot?.scan_stats.totalScans ?? 0}
                 </p>
-                <p className="mt-1 text-micro text-muted-foreground">
+                <p className="mt-1 text-xs text-night-ink-soft">
                   {snapshot?.scan_stats.totalFindings ?? 0} findings hashed · target paths never stored
                 </p>
               </>
             )}
-          </PanelBody>
-        </Panel>
-        <Panel className="card-lift">
-          <PanelBody>
-            <PanelTitle>04 / Open corpus &amp; detector</PanelTitle>
-            <p className="mt-2 font-mono text-3xl font-semibold text-foreground tabular-nums">
+          </div>
+
+          <div className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
+                Open corpus &amp; detector
+              </span>
+              <span className="font-mono text-label tabular-nums text-quantum-soft">04</span>
+            </div>
+            <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-quantum-soft">
               0.9205
             </p>
-            <p className="mt-1 text-micro text-muted-foreground">
+            <p className="mt-1 text-xs text-night-ink-soft">
               Clean held-out F1 (v4) · 0% repo leakage · 17,171 files
             </p>
-          </PanelBody>
-        </Panel>
-      </div>
+          </div>
+        </div>
+      </section>
 
       {/* Live seeded on-chain records */}
       <Panel>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle as="h2">05 / Live on-chain verification records</PanelTitle>
+            <PanelTitle as="h2">Live on-chain verification records</PanelTitle>
             <PanelDescription>
-              Anchored on Base Sepolia (chain 84532) — click any record to inspect its provenance graph and verify without a wallet.
+              Anchored on Base Sepolia (chain 84532). Click any record to inspect its provenance graph and verify without a wallet.
             </PanelDescription>
           </PanelHeading>
           <PanelActions>
@@ -198,7 +246,7 @@ export function TrustLedgerView() {
               <Link
                 key={rec.assetId}
                 href={`/v/${rec.assetId}`}
-                className="group rounded-xl border border-border bg-canvas p-4 transition hover:border-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
+                className="group rounded-xl border border-border bg-canvas p-4 transition-colors duration-[var(--dur-micro)] ease-brand hover:border-qtrust-600 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-foreground group-hover:text-qtrust-600">
@@ -208,7 +256,7 @@ export function TrustLedgerView() {
                     {rec.findings} findings
                   </StatusPill>
                 </div>
-                <p className="mt-2 truncate font-mono text-micro text-muted-foreground">
+                <p className="mt-2.5 truncate rounded-md border border-border bg-card px-2 py-1 font-mono text-micro tabular-nums slashed-zero text-muted-foreground">
                   {rec.assetId}
                 </p>
               </Link>
@@ -230,7 +278,7 @@ export function TrustLedgerView() {
             <button
               type="button"
               onClick={() => void loadLedger(true)}
-              className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600"
+              className="cursor-pointer rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600"
             >
               Refresh chain
             </button>
@@ -260,35 +308,57 @@ export function TrustLedgerView() {
               </p>
             </div>
           ) : (
-            <ol className="space-y-3" aria-label="Evidence hash chain timeline">
-              {entries.map((entry) => (
-                <li
-                  key={`${entry.chainIndex}-${entry.integrityHash}`}
-                  className="rounded-xl border border-border bg-canvas p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <StatusPill tone="accent">#{entry.chainIndex}</StatusPill>
-                      <span className="font-mono text-xs font-semibold text-foreground">
-                        {String(entry.data?.scanTarget ?? "scan")}
+            <ol
+              className="relative space-y-3 pl-5 before:absolute before:bottom-3 before:left-1.5 before:top-3 before:w-[1.5px] before:bg-border"
+              aria-label="Evidence hash chain timeline"
+            >
+              {entries.map((entry) => {
+                const hashKey = `hash-${entry.chainIndex}`;
+                return (
+                  <li
+                    key={`${entry.chainIndex}-${entry.integrityHash}`}
+                    className="group relative rounded-xl border border-border bg-canvas p-4 transition-colors duration-[var(--dur-micro)] ease-brand hover:border-qtrust-600 focus-within:border-qtrust-600"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[1.125rem] top-5 h-2.5 w-2.5 rounded-full border-2 border-qtrust-600 bg-canvas-raised transition-colors duration-[var(--dur-micro)] group-hover:bg-qtrust-600 group-focus-within:bg-qtrust-600"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <StatusPill tone="accent">#{entry.chainIndex}</StatusPill>
+                        <span className="font-mono text-xs font-semibold tabular-nums slashed-zero text-foreground">
+                          {String(entry.data?.scanTarget ?? "scan")}
+                        </span>
+                      </div>
+                      <span className="font-mono text-micro tabular-nums text-muted-foreground">
+                        {entry.data?.timestamp ? new Date(String(entry.data.timestamp)).toLocaleString() : "—"}
                       </span>
                     </div>
-                    <span className="font-mono text-micro text-muted-foreground">
-                      {entry.data?.timestamp ? new Date(String(entry.data.timestamp)).toLocaleString() : "—"}
-                    </span>
-                  </div>
-                  <dl className="mt-2.5 grid gap-2 font-mono text-micro text-muted-foreground sm:grid-cols-2">
-                    <div className="truncate">
-                      <dt className="inline text-muted-foreground">Hash: </dt>
-                      <dd className="inline text-foreground">{entry.integrityHash}</dd>
-                    </div>
-                    <div className="truncate">
-                      <dt className="inline text-muted-foreground">Prev: </dt>
-                      <dd className="inline text-muted-foreground">{entry.previousHash}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
+                    <dl className="mt-3 grid gap-2 font-mono text-micro tabular-nums slashed-zero sm:grid-cols-2">
+                      <div
+                        data-surface="night"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-night-edge bg-night px-2.5 py-1.5 text-night-ink"
+                      >
+                        <div className="min-w-0 truncate">
+                          <dt className="inline text-night-ink-soft">Hash: </dt>
+                          <dd className="inline text-quantum-soft">{entry.integrityHash}</dd>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void copyValue(hashKey, entry.integrityHash)}
+                          className="shrink-0 cursor-pointer font-mono text-label text-night-ink-soft transition-colors hover:text-quantum-soft"
+                        >
+                          {copiedKey === hashKey ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                      <div className="truncate rounded-lg border border-border bg-card px-2.5 py-1.5 text-muted-foreground">
+                        <dt className="inline text-muted-foreground">Prev: </dt>
+                        <dd className="inline text-foreground">{entry.previousHash}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </PanelBody>
@@ -304,30 +374,61 @@ export function TrustLedgerView() {
                 App-wired UUPS proxies on Base Sepolia. Inspect source and verified bytecode on BaseScan.
               </PanelDescription>
             </PanelHeading>
+            <PanelActions>
+              <input
+                type="search"
+                value={registryFilter}
+                onChange={(e) => setRegistryFilter(e.target.value)}
+                placeholder="Filter registry…"
+                aria-label="Filter on-chain registries"
+                className="w-36 rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-micro text-foreground placeholder:text-muted-foreground focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/25"
+              />
+            </PanelActions>
           </PanelHeader>
           <PanelBody className="p-0">
             <ul className="divide-y divide-border">
-              {registries.map((reg) => (
-                <li key={reg.name} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
-                  <span className="font-mono font-medium text-foreground">{reg.name}</span>
-                  <div className="flex items-center gap-2">
-                    <StatusPill tone={reg.configured ? "success" : "neutral"}>
-                      {reg.configured ? "active" : "unconfigured"}
-                    </StatusPill>
-                    {reg.configured ? (
-                      <a
-                        href={`${explorerUrl}/address/${reg.address}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-micro text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
-                      >
-                        {reg.address.slice(0, 8)}…{reg.address.slice(-6)}
-                        <ArrowTopRightOnSquareIcon className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    ) : null}
-                  </div>
+              {filteredRegistries.length === 0 ? (
+                <li className="px-5 py-6 text-center text-xs text-muted-foreground">
+                  No registries match “{registryFilter.trim()}”.
                 </li>
-              ))}
+              ) : (
+                filteredRegistries.map((reg) => {
+                  const addrKey = `reg-${reg.name}`;
+                  return (
+                    <li
+                      key={reg.name}
+                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs transition-colors hover:bg-canvas/70"
+                    >
+                      <span className="font-mono font-medium text-foreground">{reg.name}</span>
+                      <div className="flex items-center gap-2">
+                        <StatusPill tone={reg.configured ? "success" : "neutral"}>
+                          {reg.configured ? "active" : "unconfigured"}
+                        </StatusPill>
+                        {reg.configured ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void copyValue(addrKey, reg.address)}
+                              className="cursor-pointer rounded border border-border bg-card px-1.5 py-0.5 font-mono text-label text-muted-foreground transition-colors hover:border-qtrust-600 hover:text-qtrust-600"
+                            >
+                              {copiedKey === addrKey ? "Copied" : "Copy"}
+                            </button>
+                            <a
+                              href={`${explorerUrl}/address/${encodeURIComponent(reg.address)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-micro tabular-nums slashed-zero text-qtrust-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
+                            >
+                              {reg.address.slice(0, 8)}…{reg.address.slice(-6)}
+                              <ArrowTopRightOnSquareIcon className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                          </>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })
+              )}
             </ul>
           </PanelBody>
         </Panel>
@@ -352,12 +453,17 @@ export function TrustLedgerView() {
           <PanelBody>
             {snapshot?.issuer ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border bg-canvas p-4">
-                  <SectionHeading as="h3">Active issuer</SectionHeading>
-                  <p className="mt-2 break-all font-mono text-xs text-foreground">
+                <div
+                  data-surface="night"
+                  className="rounded-xl border border-night-edge-strong bg-night p-4 text-night-ink"
+                >
+                  <SectionHeading as="h3" className="text-quantum-soft">
+                    Active issuer
+                  </SectionHeading>
+                  <p className="mt-2 break-all font-mono text-xs tabular-nums slashed-zero text-white">
                     {snapshot.issuer.issuer}
                   </p>
-                  <p className="mt-1 break-all font-mono text-micro text-muted-foreground">
+                  <p className="mt-1 break-all font-mono text-micro tabular-nums slashed-zero text-night-ink-soft">
                     Fingerprint: {snapshot.issuer.key_fingerprint}
                   </p>
                 </div>
@@ -368,7 +474,9 @@ export function TrustLedgerView() {
                         key={`${k.issuer}-${k.valid_from}`}
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-canvas-raised px-3 py-2 text-micro"
                       >
-                        <span className="truncate font-mono text-foreground">{k.issuer}</span>
+                        <span className="truncate font-mono tabular-nums slashed-zero text-foreground">
+                          {k.issuer}
+                        </span>
                         <StatusPill
                           tone={
                             k.status === "active"

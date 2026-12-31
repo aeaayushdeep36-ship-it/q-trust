@@ -53,7 +53,7 @@ describe("SiteFooter", () => {
       screen.getByText(new RegExp(`Post-quantum migration assurance on ${CHAIN.name}\\.`)),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Hash-only on-chain · evidence stays private/),
+      screen.getByText(/Hash-only on-chain; evidence stays private/),
     ).toBeInTheDocument();
   });
 

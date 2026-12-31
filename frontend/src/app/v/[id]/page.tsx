@@ -19,6 +19,7 @@ import { ArrowTopRightOnSquareIcon, ShieldCheckIcon, XCircleIcon, ClockIcon } fr
 import { ProvenanceGraph } from "@/components/provenance-graph";
 import { CodeBlock } from "@/components/ui/code-block";
 import { PageHero } from "@/components/ui/page-hero";
+import { SuiteSubnav } from "@/components/ui/suite-subnav";
 
 import { ApiError, fetchAsset, fetchAssetVerification, type AssetInfo, type AssetVerification } from "@/lib/api";
 import { fetchIpfsJson } from "@/lib/ipfs-fetch";
@@ -29,13 +30,9 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-function DossierHeader({ index, title }: { index: string; title: string }) {
+function DossierHeader({ title }: { title: string }) {
   return (
-    <div className="mb-4 flex items-center gap-2.5 border-b border-border pb-3">
-      <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-qtrust-800">
-        {index}
-      </span>
-      <span className="h-px w-4 bg-border" aria-hidden="true" />
+    <div className="mb-4 border-b border-border pb-3">
       <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
         {title}
       </h2>
@@ -102,23 +99,23 @@ export default async function VerificationPage({ params }: Props) {
   return (
     <main className="flex-1 bg-canvas text-foreground">
       <PageHero
-        tone="canvas"
+        tone="night"
+        surface="dots"
         compact
-        eyebrow="Public verification"
         title="Q-Trust Attestation"
         subtitle={`Public verification of cryptographic asset provenance on ${verification.chain_name}`}
         badges={[
-          { label: `${verification.chain_name} / ${verification.chain_id}`, tone: "teal" },
+          { label: `${verification.chain_name} / ${verification.chain_id}`, tone: "quantum" },
           { label: status === "VALID" ? "On-chain active" : "Attestation revoked", tone: status === "VALID" ? "success" : "warning" },
         ]}
         actions={<StatusBadge status={status} />}
       />
 
+      <SuiteSubnav current="/v" />
+
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* 01 · Asset ID + key facts */}
-        <section className="panel-in relative overflow-hidden rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-qtrust-800" />
-          <DossierHeader index="01 · ASSET DETAILS" title="Asset details" />
+        <section className="panel-in rounded-xl border border-border bg-canvas-raised p-6">
+          <DossierHeader title="Asset details" />
           <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <Field label="Asset ID" value={asset.asset_id} mono />
             <Field label="Status" value={status} />
@@ -135,19 +132,19 @@ export default async function VerificationPage({ params }: Props) {
           </dl>
         </section>
 
-        {/* 02 · Provenance graph */}
-        <section className="panel-in mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <DossierHeader index="02 · PROVENANCE GRAPH" title="Provenance graph" />
+        <section className="panel-in mt-6 rounded-xl border border-border bg-canvas-raised p-6">
+          <DossierHeader title="Provenance graph" />
           <p className="mb-4 text-sm text-muted-foreground">
             The chain of trust from source code scan to on-chain attestation.
           </p>
-          <ProvenanceGraph asset={asset} verification={verification} />
+          <div className="qt-drafting-grid rounded-xl border border-border bg-canvas p-4">
+            <ProvenanceGraph asset={asset} verification={verification} />
+          </div>
         </section>
 
-        {/* 03 · IPFS metadata */}
         {ipfsMetadata && (
-          <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-            <DossierHeader index="03 · IPFS METADATA" title="IPFS metadata" />
+          <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6">
+            <DossierHeader title="IPFS metadata" />
             <CodeBlock
               label="IPFS metadata JSON"
               className="max-h-96 overflow-auto rounded-lg border border-night-edge bg-night p-4 text-xs text-night-ink"
@@ -157,9 +154,8 @@ export default async function VerificationPage({ params }: Props) {
           </section>
         )}
 
-        {/* 04 · Verify independently */}
-        <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6 shadow-sm">
-          <DossierHeader index="04 · INDEPENDENT VERIFICATION" title="Verify independently" />
+        <section className="mt-6 rounded-xl border border-border bg-canvas-raised p-6">
+          <DossierHeader title="Verify independently" />
           <p className="mb-3 text-sm text-muted-foreground">
             Anyone can verify this attestation without trusting Q-Trust. Run the CLI:
           </p>
@@ -185,8 +181,7 @@ crypto-inspector verify ${safeAssetId}`}</code>
             </p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            The CLI calls the AssetRegistry contract directly on {verification.chain_name} —
-            no central server involved.
+            The CLI calls the AssetRegistry contract directly on {verification.chain_name}, with no central server involved.
           </p>
         </section>
 
@@ -234,21 +229,18 @@ function VerificationNotConfigured({ assetId }: { assetId: string }) {
   }
   return (
     <main className="flex-1 bg-canvas text-foreground">
-      <div className="mx-auto max-w-2xl px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-risk-medium">
-          Verification not configured
-        </p>
-        <h1 className="mt-6 font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
+      <div className="mx-auto max-w-2xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+        <h1 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-4xl">
           This deployment cannot read attestations yet.
         </h1>
-        <p className="mt-5 text-sm leading-7 text-muted-foreground">
+        <p className="mt-4 text-sm leading-7 text-muted-foreground">
           The verification service is running, but no contract registry is
           configured for it, so it cannot read on-chain records. That says
           nothing about whether this attestation is valid.
         </p>
 
-        <div className="mt-8 rounded-xl border border-border bg-canvas-raised p-5 shadow-sm">
-          <p className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="mt-8 rounded-xl border border-border bg-canvas-raised p-5">
+          <p className="text-xs font-medium text-muted-foreground">
             Asset ID
           </p>
           <p className="mt-2 break-all font-mono text-xs text-foreground">{assetId}</p>
@@ -287,21 +279,18 @@ function VerificationUnavailable({ assetId }: { assetId: string }) {
   }
   return (
     <main className="flex-1 bg-canvas text-foreground">
-      <div className="mx-auto max-w-2xl px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <p className="font-mono text-micro font-semibold uppercase tracking-[0.16em] text-risk-medium">
-          Record unreachable
-        </p>
-        <h1 className="mt-6 font-display text-3xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-4xl">
+      <div className="mx-auto max-w-2xl px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+        <h1 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-4xl">
           We could not read this attestation.
         </h1>
-        <p className="mt-5 text-sm leading-7 text-muted-foreground">
+        <p className="mt-4 text-sm leading-7 text-muted-foreground">
           The verification service is not responding. This is an availability
-          failure on our side — it says nothing about whether the record is
+          failure on our side and says nothing about whether the record is
           valid, so please do not read it as one.
         </p>
 
-        <div className="mt-8 rounded-xl border border-border bg-canvas-raised p-5 shadow-sm">
-          <p className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="mt-8 rounded-xl border border-border bg-canvas-raised p-5">
+          <p className="text-xs font-medium text-muted-foreground">
             Asset ID
           </p>
           <p className="mt-2 break-all font-mono text-xs text-foreground">{assetId}</p>
@@ -324,14 +313,14 @@ function VerificationUnavailable({ assetId }: { assetId: string }) {
 function StatusBadge({ status }: { status: "VALID" | "REVOKED" }) {
   if (status === "VALID") {
     return (
-      <span className="inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-success-surface px-3 py-1.5 text-sm font-medium text-success ring-1 ring-inset ring-success-border sm:self-center">
+      <span className="inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-night-success-surface px-3.5 py-1.5 font-mono text-sm font-semibold tracking-wide text-night-success ring-1 ring-inset ring-night-success/40 sm:self-center">
         <ShieldCheckIcon className="h-4 w-4" />
         VALID
       </span>
     );
   }
   return (
-    <span className="inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-danger-surface px-3 py-1.5 text-sm font-medium text-danger ring-1 ring-inset ring-danger-border sm:self-center">
+    <span className="inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-night-danger-surface px-3.5 py-1.5 font-mono text-sm font-semibold tracking-wide text-night-danger ring-1 ring-inset ring-night-danger/40 sm:self-center">
       <XCircleIcon className="h-4 w-4" />
       REVOKED
     </span>
@@ -356,7 +345,7 @@ function Field({
       <dt className="font-mono text-label font-medium uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </dt>
-      <dd className={`mt-1 flex items-center gap-2 text-foreground ${mono ? "font-mono text-xs break-all" : ""}`}>
+      <dd className={`mt-1 flex items-center gap-2 text-foreground ${mono ? "font-mono text-xs tabular-nums slashed-zero break-all" : "tabular-nums"}`}>
         {icon}
         <span className="break-all">{value}</span>
       </dd>

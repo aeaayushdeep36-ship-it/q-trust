@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Interactive Split-Stage Command Console — marketing-side workspace preview
- * with obsidian window chrome, sliding `role="tablist"` indicator, synced
- * 3-step vertical narrative rail on alabaster, and dark instrumentation stage.
+ * Interactive Horizontal Command Console — marketing-side workspace preview
+ * with obsidian window chrome, a single full-width 3-step horizontal tablist
+ * (zero duplicate button sets), and a spacious dark instrumentation stage.
  */
 import { type KeyboardEvent, useRef, useState } from "react";
 import { ChartBarIcon, CheckBadgeIcon, CpuChipIcon, ShieldCheckIcon } from "@/app/icons";
@@ -14,8 +14,7 @@ const views: Array<{
   id: ViewId;
   index: string;
   label: string;
-  railLabel: string;
-  eyebrow: string;
+  verb: string;
   title: string;
   copy: string;
 }> = [
@@ -23,8 +22,7 @@ const views: Array<{
     id: "inventory",
     index: "01",
     label: "Inventory",
-    railLabel: "Discover",
-    eyebrow: "01 / Discover",
+    verb: "Discover",
     title: "Every algorithm, mapped.",
     copy: "See the cryptographic estate as a living system instead of a one-time spreadsheet.",
   },
@@ -32,8 +30,7 @@ const views: Array<{
     id: "risk",
     index: "02",
     label: "Risk engine",
-    railLabel: "Prioritize",
-    eyebrow: "02 / Prioritize",
+    verb: "Prioritize",
     title: "Every exposure, ranked.",
     copy: "Turn algorithm, location, reachability, and sensitivity into a migration order your team can act on.",
   },
@@ -41,8 +38,7 @@ const views: Array<{
     id: "attestation",
     index: "03",
     label: "Attestation",
-    railLabel: "Prove",
-    eyebrow: "03 / Prove",
+    verb: "Prove",
     title: "Every milestone, signed.",
     copy: "Make progress portable with evidence that can be verified by customers, vendors, and auditors.",
   },
@@ -99,42 +95,41 @@ export function ProductPreview() {
   return (
     <div
       data-ui
-      className="relative overflow-hidden rounded-[1.75rem] border border-night-edge bg-night shadow-[0_25px_80px_rgba(2,6,23,0.18)]"
+      data-surface="night"
+      className="overflow-hidden rounded-2xl border border-night-edge-strong bg-night text-night-ink shadow-[var(--shadow-header-night)]"
     >
-      {/* Top specular hairline */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-quantum-soft/55 to-transparent"
-      />
-
-      {/* Obsidian Window Chrome Bar */}
-      <div className="flex flex-col gap-3 border-b border-night-edge bg-night px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      {/* Top Workspace Chrome */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-night-edge bg-night-raised px-5 py-3.5 sm:px-7">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-white/20" />
-            <span className="h-2 w-2 rounded-full bg-white/20" />
-            <span className="h-2 w-2 rounded-full bg-quantum-soft" />
-          </span>
-          <span className="font-mono text-xs font-semibold text-night-ink">Q-Trust workspace</span>
-          <span className="rounded-full border border-night-edge bg-night-raised px-2.5 py-0.5 font-mono text-label uppercase tracking-wider text-night-ink-soft">
-            Preview · sample data
+          <span className="h-2 w-2 rounded-full bg-quantum" aria-hidden="true" />
+          <span className="text-xs font-semibold text-night-ink">Q-Trust workspace</span>
+          <span className="rounded-md border border-night-edge bg-night px-2 py-0.5 font-mono text-label text-night-ink-soft">
+            Sample data
           </span>
         </div>
+        <div className="flex items-center gap-3 font-mono text-xs text-night-ink-soft">
+          <span>acme-finance</span>
+          <span aria-hidden="true" className="text-night-edge-strong">/</span>
+          <span className="text-quantum-soft">synced 2m ago</span>
+        </div>
+      </div>
 
-        <div
-          className="relative grid grid-cols-3 rounded-lg border border-night-edge bg-night-raised p-1"
-          role="tablist"
-          aria-label="Product preview views"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-md bg-quantum/15 ring-1 ring-inset ring-quantum-soft/40 motion-reduce:transition-none"
-            style={{
-              transform: `translate3d(${activeIndex * 100}%, 0, 0) scaleX(1)`,
-              transition: "transform 260ms var(--ease-glide)",
-            }}
-          />
-          {views.map((view, idx) => (
+      {/* Single Horizontal 3-Step Selector (replaces duplicate header + sidebar buttons) */}
+      <div
+        className="relative grid grid-cols-1 divide-y divide-night-edge border-b border-night-edge bg-night-raised/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        role="tablist"
+        aria-label="Product preview views"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 hidden h-[2px] w-1/3 bg-quantum transition-transform duration-[var(--dur-glide)] ease-glide motion-reduce:transition-none sm:block"
+          style={{
+            transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+          }}
+        />
+        {views.map((view, idx) => {
+          const isSelected = active === view.id;
+          return (
             <button
               key={view.id}
               ref={(el) => {
@@ -144,101 +139,75 @@ export function ProductPreview() {
               type="button"
               role="tab"
               aria-controls={`preview-panel-${view.id}`}
-              aria-selected={active === view.id}
-              tabIndex={active === view.id ? 0 : -1}
+              aria-selected={isSelected}
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => setActive(view.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`relative z-10 cursor-pointer rounded-md px-3 py-1.5 font-mono text-micro font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
-                active === view.id ? "text-quantum-soft" : "text-night-ink-soft hover:text-night-ink"
+              className={`group relative flex cursor-pointer items-center justify-between gap-3 px-5 py-4 text-left transition-colors duration-[var(--dur-micro)] ease-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quantum-soft sm:px-7 ${
+                isSelected
+                  ? "bg-night text-night-ink"
+                  : "bg-transparent text-night-ink-soft hover:bg-night/50 hover:text-night-ink"
               }`}
             >
-              {view.label}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 font-mono text-label uppercase tracking-[0.16em]">
+                  <span className={isSelected ? "text-quantum-soft" : "text-night-ink-soft"}>
+                    {view.index}
+                  </span>
+                  <span className="text-night-ink-soft">
+                    {view.verb}
+                  </span>
+                </div>
+                <div className="mt-1 text-sm font-semibold tracking-tight">{view.label}</div>
+              </div>
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 shrink-0 rounded-full transition-colors duration-[var(--dur-micro)] ${
+                  isSelected ? "bg-quantum" : "bg-night-edge-strong group-hover:bg-night-ink-faint"
+                }`}
+              />
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      {/* Split-Stage Body */}
-      <div className="grid lg:grid-cols-[0.82fr_1.18fr]">
-        {/* Left Alabaster Narrative Rail */}
-        <div className="flex flex-col justify-between border-b border-border bg-canvas p-6 text-foreground sm:p-8 lg:border-b-0 lg:border-r lg:p-9">
-          <div>
-            <div className="space-y-1.5" aria-label="Workspace workflow steps">
-              {views.map((view) => {
-                const isActive = view.id === active;
-                return (
-                  <button
-                    key={view.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setActive(view.id)}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-700 ${
-                      isActive
-                        ? "border-border bg-canvas-raised text-foreground shadow-sm"
-                        : "border-transparent bg-transparent text-muted-foreground hover:border-border/70 hover:bg-canvas-raised/60 hover:text-foreground"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 font-mono text-xs font-semibold">
-                      <span className={isActive ? "text-qtrust-800" : "text-muted-foreground"}>
-                        {view.index}
-                      </span>
-                      <span aria-hidden="true" className="text-border">/</span>
-                      <span>{view.railLabel}</span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                        isActive ? "bg-qtrust-700" : "bg-border"
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-7 border-t border-border pt-6">
-              <div className="font-mono text-label font-bold uppercase tracking-[0.22em] text-qtrust-800">
-                {current.eyebrow}
-              </div>
-              <h3 className="mt-3 font-display text-3xl font-semibold leading-[0.98] tracking-[-0.045em] text-foreground sm:text-4xl">
-                {current.title}
-              </h3>
-              <p className="mt-4 text-sm leading-6 text-muted-foreground">{current.copy}</p>
-            </div>
+      {/* Full-Width Horizontal Instrumentation Stage */}
+      <div
+        role="tabpanel"
+        id={`preview-panel-${active}`}
+        aria-labelledby={`preview-tab-${active}`}
+        tabIndex={0}
+        className="qt-dot-grid bg-night p-6 text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quantum sm:p-8 lg:p-10"
+      >
+        {/* Active step narrative header */}
+        <div
+          key={`header-${active}`}
+          className="panel-in flex flex-col gap-4 border-b border-night-edge pb-6 lg:flex-row lg:items-end lg:justify-between"
+        >
+          <div className="max-w-2xl">
+            <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+              {current.title}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-night-ink-soft">{current.copy}</p>
           </div>
-
-          <div className="mt-8 flex items-center gap-3 border-t border-border pt-5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-night text-quantum-soft">
-              <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />
-            </span>
+          <div className="inline-flex shrink-0 items-center gap-2.5 self-start rounded-xl border border-night-edge bg-night-raised px-3.5 py-2.5 lg:self-auto">
+            <ShieldCheckIcon className="h-4 w-4 shrink-0 text-quantum-soft" aria-hidden="true" />
             <div>
-              <div className="text-xs font-semibold text-foreground">One source of truth</div>
-              <div className="mt-0.5 text-micro text-muted-foreground">Updated from your latest scan</div>
+              <div className="text-xs font-semibold text-night-ink">One source of truth</div>
+              <div className="text-micro text-night-ink-soft">Updated from your latest scan</div>
             </div>
           </div>
         </div>
 
-        {/* Right Dark Instrumentation Stage */}
-        <div
-          role="tabpanel"
-          id={`preview-panel-${active}`}
-          aria-labelledby={`preview-tab-${active}`}
-          tabIndex={0}
-          className="bg-night p-5 text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quantum sm:p-7 lg:p-10"
-        >
-          <div className="flex items-center justify-between border-b border-night-edge pb-3.5 font-mono text-label uppercase tracking-[0.2em] text-night-ink-soft">
-            <span>Organization / acme-finance</span>
-            <span className="text-quantum-soft">● synced 2m ago</span>
-          </div>
-          <div key={active} className="panel-in">
-            {active === "inventory" ? (
-              <InventoryView />
-            ) : active === "risk" ? (
-              <RiskView />
-            ) : (
-              <AttestationView />
-            )}
-          </div>
+        {/* Active view content */}
+        <div key={`stage-${active}`} className="panel-in mt-6">
+          {active === "inventory" ? (
+            <InventoryView />
+          ) : active === "risk" ? (
+            <RiskView />
+          ) : (
+            <AttestationView />
+          )}
         </div>
       </div>
     </div>
@@ -247,37 +216,35 @@ export function ProductPreview() {
 
 function InventoryView() {
   return (
-    <div className="mt-7">
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+      <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
         {[
-          { label: "Assets", value: "284", accent: "bg-quantum-soft" },
-          { label: "At risk", value: "39", accent: "bg-night-danger" },
-          { label: "PQC ready", value: "68%", accent: "bg-night-success" },
+          { label: "Assets", value: "284", note: "Indexed across repos & TLS" },
+          { label: "At risk", value: "39", note: "Quantum-vulnerable primitives" },
+          { label: "PQC ready", value: "68%", note: "NIST-aligned or safe" },
         ].map((item) => (
           <div
             key={item.label}
-            className="relative overflow-hidden rounded-xl border border-night-edge bg-night-raised p-3 sm:p-4"
+            className="flex flex-col justify-between rounded-xl border border-night-edge bg-night-raised p-4 lg:flex-row lg:items-center"
           >
-            <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-0.5 ${item.accent}`} />
-            <div className="font-mono text-label uppercase tracking-wider text-night-ink-soft">
-              {item.label}
+            <div>
+              <div className="text-xs font-medium text-night-ink-soft">{item.label}</div>
+              <div className="mt-0.5 hidden text-micro text-night-ink-soft lg:block">{item.note}</div>
             </div>
-            <div className="mt-2 font-mono text-xl font-semibold tracking-tight tabular-nums text-night-ink sm:text-2xl">
+            <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-white lg:mt-0">
               {item.value}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-7 space-y-2.5">
+      <div className="space-y-2.5">
         {rows.map((row) => (
           <div
             key={row.name}
-            className="flex items-center gap-3 rounded-xl border border-night-edge/80 bg-night-raised/60 px-3.5 py-3"
+            className="flex items-center gap-3 rounded-xl border border-night-edge bg-night-raised px-4 py-3.5 transition-colors duration-[var(--dur-micro)] hover:border-night-edge-strong"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-night-edge bg-night">
-              <CpuChipIcon className="h-4 w-4 text-quantum-soft" aria-hidden="true" />
-            </div>
+            <CpuChipIcon className="h-4 w-4 shrink-0 text-quantum-soft" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-mono text-xs font-medium text-night-ink">{row.name}</div>
               <div className="mt-0.5 font-mono text-label text-night-ink-soft">{row.algo}</div>
@@ -297,52 +264,52 @@ function InventoryView() {
 
 function RiskView() {
   return (
-    <div className="mt-7">
-      <div className="flex items-end justify-between">
-        <div>
-          <div className="font-mono text-5xl font-semibold tracking-[-0.06em] tabular-nums text-night-ink">
-            39
+    <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div className="rounded-xl border border-night-edge bg-night-raised p-5 sm:p-6">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <div className="font-mono text-5xl font-semibold tracking-[-0.06em] tabular-nums text-white">
+              39
+            </div>
+            <div className="mt-1 text-xs text-night-ink-soft">assets need attention</div>
           </div>
-          <div className="mt-1 text-xs text-night-ink-soft">assets need attention</div>
+          <div className="text-right">
+            <div className="text-sm font-semibold text-night-ink">High exposure</div>
+            <div className="mt-1 font-mono text-label text-quantum-soft">risk model v3.2</div>
+          </div>
         </div>
-        <div className="text-right">
-          <div className="text-sm font-semibold text-night-ink">High exposure</div>
-          <div className="mt-1 font-mono text-label text-quantum-soft">risk model v3.2</div>
+
+        <div className="relative mt-6 h-3 overflow-hidden rounded-full bg-night">
+          <div
+            className="grow-in-x h-full w-full origin-left rounded-full bg-gradient-to-r from-quantum-soft to-quantum"
+            style={{ transform: "scaleX(0.68)" }}
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex justify-evenly">
+            <span className="h-full w-px bg-night/70" />
+            <span className="h-full w-px bg-night/70" />
+            <span className="h-full w-px bg-night/70" />
+          </span>
+        </div>
+
+        <div className="mt-3 flex justify-between font-mono text-label text-night-ink-soft">
+          <span>Legacy crypto</span>
+          <span>Migration ready</span>
         </div>
       </div>
 
-      <div className="relative mt-7 h-3 overflow-hidden rounded-full bg-night-raised">
-        <div
-          className="grow-in-x h-full w-full origin-left rounded-full bg-gradient-to-r from-quantum-soft to-quantum"
-          style={{ transform: "scaleX(0.68)" }}
-        />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex justify-evenly">
-          <span className="h-full w-px bg-night/70" />
-          <span className="h-full w-px bg-night/70" />
-          <span className="h-full w-px bg-night/70" />
-        </span>
-      </div>
-
-      <div className="mt-3 flex justify-between font-mono text-label text-night-ink-soft">
-        <span>Legacy crypto</span>
-        <span>Migration ready</span>
-      </div>
-
-      <div className="mt-7 grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
         {[
-          { label: "Critical", value: "08", accent: "border-night-danger" },
-          { label: "High", value: "17", accent: "border-night-warning" },
-          { label: "Medium", value: "14", accent: "border-quantum-soft" },
+          { label: "Critical", value: "8", tone: "text-night-danger" },
+          { label: "High", value: "17", tone: "text-night-warning" },
+          { label: "Medium", value: "14", tone: "text-quantum-soft" },
         ].map((item) => (
           <div
             key={item.label}
-            className={`rounded-xl border border-night-edge border-l-2 ${item.accent} bg-night-raised px-3.5 py-3`}
+            className="flex flex-col justify-between rounded-xl border border-night-edge bg-night-raised px-4 py-3.5 lg:flex-row lg:items-center"
           >
-            <div className="font-mono text-2xl font-semibold tabular-nums text-night-ink">
+            <div className="text-xs font-medium text-night-ink-soft">{item.label}</div>
+            <div className={`mt-1 font-mono text-2xl font-semibold tabular-nums lg:mt-0 ${item.tone}`}>
               {item.value}
-            </div>
-            <div className="mt-1 font-mono text-label uppercase tracking-wider text-night-ink-soft">
-              {item.label}
             </div>
           </div>
         ))}
@@ -353,32 +320,37 @@ function RiskView() {
 
 function AttestationView() {
   return (
-    <div className="mt-7">
-      <div className="rounded-xl border border-night-success/30 bg-night-success-surface p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-night-success">
-          <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> Attestation verified
-        </div>
-        <div className="mt-3 break-all font-mono text-label leading-5 text-night-success-soft">
-          0x7b52d7b29272207cab6c061ee4e58141…
-        </div>
-      </div>
-      <div className="mt-5 space-y-3">
-        {[
-          { label: "Evidence hash", value: "SHA-256 / anchored" },
-          { label: "Network", value: "Base Sepolia" },
-          { label: "Last migration", value: "2 days ago" },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="flex items-center justify-between border-b border-night-edge pb-3 text-xs"
-          >
-            <span className="text-night-ink-soft">{item.label}</span>
-            <span className="font-mono font-medium text-night-ink">{item.value}</span>
+    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+      <div className="flex flex-col justify-between rounded-xl border border-night-success/30 bg-night-success-surface p-5">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-night-success">
+            <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> Attestation verified
           </div>
-        ))}
+          <div className="mt-3 break-all font-mono text-label leading-5 tabular-nums slashed-zero text-night-success-soft">
+            0x7b52d7b29272207cab6c061ee4e58141…
+          </div>
+        </div>
+        <div className="mt-5 flex items-center gap-2 border-t border-night-success/20 pt-3.5 font-mono text-micro font-semibold text-quantum-soft">
+          <ChartBarIcon className="h-4 w-4" aria-hidden="true" /> Publicly verifiable record
+        </div>
       </div>
-      <div className="mt-6 flex items-center gap-2 font-mono text-micro font-semibold text-quantum-soft">
-        <ChartBarIcon className="h-4 w-4" aria-hidden="true" /> Publicly verifiable record
+
+      <div className="flex flex-col justify-center rounded-xl border border-night-edge bg-night-raised p-5">
+        <div className="divide-y divide-night-edge">
+          {[
+            { label: "Evidence hash", value: "SHA-256 / anchored" },
+            { label: "Network", value: "Base Sepolia" },
+            { label: "Last migration", value: "2 days ago" },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center justify-between py-3 text-xs first:pt-0 last:pb-0"
+            >
+              <span className="text-night-ink-soft">{item.label}</span>
+              <span className="font-mono font-medium tabular-nums text-night-ink">{item.value}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

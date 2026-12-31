@@ -42,3 +42,37 @@ export function QTrustLogoMark(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+const WORDMARK_SIZE = {
+  sm: "text-[15px]",
+  md: "text-[17px]",
+  lg: "text-[20px]",
+} as const;
+
+/**
+ * Distinct Q-Trust geometric wordmark rendered in Oxanium (`--font-brand`),
+ * deliberately separate from the Inter Tight page-heading typography.
+ * Preserves literal `"Q-Trust"` DOM text for accessibility, copy-paste, and tests.
+ */
+export function QTrustWordmark({
+  size = "md",
+  tone = "night",
+  className = "",
+}: {
+  size?: keyof typeof WORDMARK_SIZE;
+  tone?: "night" | "light";
+  className?: string;
+}) {
+  const ink = tone === "night" ? "text-white" : "text-foreground";
+  const dash = tone === "night" ? "text-quantum-soft" : "text-qtrust-600";
+
+  return (
+    <span
+      className={`inline-flex items-baseline whitespace-nowrap font-brand font-bold leading-none tracking-[0.04em] ${WORDMARK_SIZE[size]} ${ink} ${className}`}
+    >
+      <span>Q</span>
+      <span className={`mx-[0.04em] ${dash}`}>-</span>
+      <span>Trust</span>
+    </span>
+  );
+}

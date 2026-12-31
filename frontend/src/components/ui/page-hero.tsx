@@ -15,7 +15,12 @@ export interface PageHeroBadge {
 
 export interface PageHeroProps {
   tone: "night" | "canvas";
-  eyebrow: string;
+  /** Optional subtle architectural background pattern for dark instrument heroes. */
+  surface?: "default" | "dots" | "ledger";
+  /** @deprecated Eyebrow chrome removed; kept optional for backwards compatibility. */
+  eyebrow?: string;
+  /** Optional understated metadata line (e.g., provenance dates or chain info) shown below the subtitle. */
+  meta?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   badges?: PageHeroBadge[];
@@ -27,11 +32,11 @@ export interface PageHeroProps {
 }
 
 const NIGHT_BADGE_CLASSES: Record<PageHeroBadgeTone, string> = {
-  quantum: "border-quantum/35 bg-night-primary-surface text-quantum-soft",
-  teal: "border-qtrust-300/35 bg-night-primary-surface text-qtrust-300",
-  neutral: "border-white/15 bg-night-raised text-night-ink",
-  success: "border-night-success/35 bg-night-success-surface text-night-success",
-  warning: "border-night-warning/35 bg-night-warning-surface text-night-warning",
+  quantum: "border-quantum/30 bg-night-primary-surface text-quantum-soft",
+  teal: "border-qtrust-300/30 bg-night-primary-surface text-qtrust-300",
+  neutral: "border-night-edge-strong bg-night-raised text-night-ink",
+  success: "border-night-success/30 bg-night-success-surface text-night-success",
+  warning: "border-night-warning/30 bg-night-warning-surface text-night-warning",
 };
 
 const CANVAS_BADGE_CLASSES: Record<PageHeroBadgeTone, string> = {
@@ -43,12 +48,13 @@ const CANVAS_BADGE_CLASSES: Record<PageHeroBadgeTone, string> = {
 };
 
 /**
- * Shared architectural hero primitive unifying all 17 Q-Trust subroutes.
+ * Shared page header primitive for Q-Trust subroutes.
  * Pure Server Component — pairs with `DARK_HERO_ROUTES` (`tone="night" | "canvas"`).
  */
 export function PageHero({
   tone,
-  eyebrow,
+  surface = "default",
+  meta,
   title,
   subtitle,
   badges,
@@ -66,35 +72,21 @@ export function PageHero({
       className={cn(
         "relative overflow-x-clip border-b",
         isNight
-          ? "border-white/10 bg-night text-night-ink"
-          : "border-border bg-canvas text-foreground",
-        compact ? "py-10 sm:py-12" : "py-14 sm:py-16 lg:py-20",
+          ? "border-night-edge bg-night bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-quantum-dim)_12%,var(--color-night))_0%,var(--color-night)_68%)] text-night-ink"
+          : "border-border bg-canvas text-foreground shadow-[var(--shadow-hero-canvas)]",
+        compact ? "py-6 sm:py-8" : "py-10 sm:py-14 lg:py-16",
         className,
       )}
     >
-      {isNight ? (
+      {isNight && surface !== "default" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 52% 68% at 86% 12%, color-mix(in srgb, var(--color-quantum-dim) 28%, transparent) 0%, transparent 72%)",
-          }}
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-45"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, color-mix(in srgb, var(--color-border) 80%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 80%, transparent) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-            maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)",
-            WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent)",
-          }}
+          className={cn(
+            "pointer-events-none absolute inset-0 opacity-80",
+            surface === "dots" ? "qt-dot-grid" : "qt-ledger-rules",
+          )}
         />
       )}
-
       <div className="relative mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-10">
         <div
           className={cn(
@@ -104,30 +96,12 @@ export function PageHero({
           )}
         >
           <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "eyebrow-rule",
-                  isNight ? "bg-quantum-soft" : "bg-qtrust-800",
-                )}
-              />
-              <span
-                className={cn(
-                  "font-mono text-label font-semibold uppercase tracking-[0.18em]",
-                  isNight ? "text-quantum-soft" : "text-qtrust-800",
-                )}
-              >
-                {eyebrow}
-              </span>
-            </div>
-
             <h1
               className={cn(
-                "mt-4 font-display font-semibold tracking-tight",
+                "font-display font-semibold tracking-[-0.035em]",
                 compact
-                  ? "text-3xl leading-[1.08] sm:text-4xl"
-                  : "text-3xl leading-[1.05] sm:text-5xl",
+                  ? "text-2xl leading-[1.12] sm:text-3xl"
+                  : "text-3xl leading-[1.08] sm:text-5xl",
                 isNight ? "text-night-ink" : "text-foreground",
               )}
             >
@@ -137,7 +111,8 @@ export function PageHero({
             {subtitle && (
               <p
                 className={cn(
-                  "mt-4 max-w-2xl text-base leading-relaxed sm:text-lg",
+                  "mt-3 max-w-2xl text-base leading-relaxed",
+                  !compact && "sm:text-lg",
                   isNight ? "text-night-ink-soft" : "text-muted-foreground",
                 )}
               >
@@ -145,15 +120,26 @@ export function PageHero({
               </p>
             )}
 
+            {meta && (
+              <p
+                className={cn(
+                  "mt-3 text-xs",
+                  isNight ? "text-night-ink-soft/80" : "text-muted-foreground",
+                )}
+              >
+                {meta}
+              </p>
+            )}
+
             {badges && badges.length > 0 && (
-              <ul className="mt-5 flex flex-wrap items-center gap-2">
+              <ul className="mt-4 flex flex-wrap items-center gap-2">
                 {badges.map((badge) => {
                   const badgeTone = badge.tone ?? (isNight ? "quantum" : "teal");
                   return (
                     <li
                       key={`${badgeTone}-${badge.label}`}
                       className={cn(
-                        "inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-micro font-medium tracking-[0.04em]",
+                        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
                         badgePalette[badgeTone],
                       )}
                     >
@@ -165,7 +151,7 @@ export function PageHero({
             )}
 
             {actions && (
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 {actions}
               </div>
             )}
@@ -174,7 +160,7 @@ export function PageHero({
           {aside && <div className="min-w-0">{aside}</div>}
         </div>
 
-        {children && <div className="mt-8">{children}</div>}
+        {children && <div className="mt-6">{children}</div>}
       </div>
     </section>
   );

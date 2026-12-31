@@ -13,12 +13,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAIN } from "@/lib/config";
 import { API_DOCS_URL } from "@/lib/api";
 import { ArrowRightIcon, ArrowTopRightOnSquareIcon } from "@/app/icons";
 import { CommandPaletteTrigger } from "@/components/command-palette";
-import { QTrustLogoMark } from "@/components/ui/brand-mark";
+import { QTrustLogoMark, QTrustWordmark } from "@/components/ui/brand-mark";
 
 function SidebarPanelIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -115,8 +115,14 @@ function isActive(pathname: string, match: string | null): boolean {
 const docsHref = `${API_DOCS_URL.replace(/\/$/, "")}/docs`;
 
 /** Routes with a full-bleed dark hero directly beneath the sticky header. */
-const DARK_HERO_ROUTES = new Set([
+const DARK_HERO_EXACT_ROUTES = new Set([
   "/",
+  "/scanner",
+  "/v",
+  "/certify",
+  "/passport",
+  "/pqc-lab",
+  "/ledger",
   "/pricing",
   "/research",
   "/why-now",
@@ -124,38 +130,86 @@ const DARK_HERO_ROUTES = new Set([
   "/evidence",
   "/developers",
   "/demo",
+  "/enterprise",
 ]);
+
+const DARK_HERO_PREFIX_ROUTES = ["/v/"];
+
+export function isDarkHeroRoute(pathname: string): boolean {
+  return (
+    DARK_HERO_EXACT_ROUTES.has(pathname) ||
+    DARK_HERO_PREFIX_ROUTES.some((prefix) => pathname.startsWith(prefix))
+  );
+}
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
-  const hasDarkHero = DARK_HERO_ROUTES.has(pathname ?? "");
+  const pathname = usePathname() ?? "";
+  const hasDarkHero = isDarkHeroRoute(pathname);
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
 
   useEffect(() => {
-    if (!hasDarkHero) return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const sync = () => setScrolled(hasDarkHero && window.scrollY > 24);
+    const rafId = window.requestAnimationFrame(sync);
+    if (!hasDarkHero) {
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", sync);
+    };
   }, [hasDarkHero]);
+
+  const measureIndicator = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const activeItem = topNavItems.find((item) => isActive(pathname, item.match));
+    if (!activeItem) {
+      setIndicator(null);
+      return;
+    }
+    const el = linkRefs.current[activeItem.label];
+    if (!el) {
+      setIndicator(null);
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (elRect.width <= 0) {
+      setIndicator(null);
+      return;
+    }
+    setIndicator({ x: elRect.left - navRect.left, w: elRect.width });
+  }, [pathname]);
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(measureIndicator);
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") {
+      return () => window.cancelAnimationFrame(rafId);
+    }
+    const observer = new ResizeObserver(() => measureIndicator());
+    observer.observe(nav);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [measureIndicator]);
 
   const isBleedingTop = hasDarkHero && !scrolled;
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b transition-[background-color,border-color] duration-300 ease-brand motion-reduce:transition-none ${
+      className={`sticky top-0 z-40 w-full border-b transition-[background-color,border-color,box-shadow] duration-[var(--dur-panel)] ease-brand motion-reduce:transition-none ${
         isBleedingTop
-          ? "border-transparent bg-night/25 backdrop-blur-md"
-          : "border-white/10 bg-night/90 backdrop-blur-xl"
+          ? "border-transparent bg-night"
+          : "border-night-edge bg-night-raised shadow-[var(--shadow-header-night)]"
       }`}
     >
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-quantum/50 to-transparent transition-opacity duration-300 motion-reduce:transition-none ${
-          isBleedingTop ? "opacity-0" : "opacity-100"
-        }`}
-      />
       <div className="mx-auto flex h-[4.25rem] max-w-[88rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
         {/* Left cluster: Logo (hover -> side panel trigger) + Website name + Search */}
         <div className="flex shrink-0 items-center gap-3">
@@ -166,7 +220,7 @@ export function SiteHeader() {
                 aria-label="Open menu"
                 aria-expanded={open}
                 title="Open navigation sidebar"
-                className="group relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-quantum/30 bg-quantum/[0.08] text-quantum-soft shadow-[0_0_16px_rgba(34,211,238,0.12)] transition-all duration-200 motion-reduce:transition-none hover:border-quantum/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                className="group relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-night-raised text-quantum-soft transition-colors duration-200 motion-reduce:transition-none hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 <QTrustLogoMark className="h-6 w-6 transition-all duration-200 motion-reduce:transition-none group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0" />
                 <SidebarPanelIcon className="absolute h-[18px] w-[18px] scale-75 opacity-0 transition-all duration-200 motion-reduce:transition-none group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100" />
@@ -174,32 +228,19 @@ export function SiteHeader() {
             </Dialog.Trigger>
 
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-50 bg-night/70 backdrop-blur-sm transition-opacity" />
+              <Dialog.Overlay className="qt-overlay fixed inset-0 z-50 bg-night/75" />
               <Dialog.Content
                 aria-label="Navigation sidebar"
-                className="fixed inset-y-0 left-0 z-50 flex h-full w-[86%] max-w-[19.5rem] flex-col border-r border-white/10 bg-night/95 p-5 shadow-2xl backdrop-blur-2xl focus:outline-none"
+                className="qt-drawer fixed inset-y-0 left-0 z-50 flex h-full w-[86%] max-w-[19.5rem] flex-col border-r border-night-edge bg-night-raised p-5 shadow-[var(--shadow-popover-night)] focus:outline-none"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-quantum/65 via-quantum-soft/25 to-transparent"
-                />
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center justify-between border-b border-night-edge pb-4">
                   <Link
                     href="/"
                     onClick={() => setOpen(false)}
                     className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                   >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-quantum/30 bg-quantum/10">
-                      <QTrustLogoMark className="h-5 w-5" />
-                    </span>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold leading-none tracking-tight text-white">
-                        Q-Trust
-                      </span>
-                      <span className="mt-1 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-night-ink-soft">
-                        PQC assurance
-                      </span>
-                    </div>
+                    <QTrustLogoMark className="h-6 w-6 shrink-0" />
+                    <QTrustWordmark size="sm" />
                   </Link>
                   <Dialog.Close asChild>
                     <button
@@ -226,7 +267,7 @@ export function SiteHeader() {
                       key={group.heading}
                       className={`flex flex-col gap-0.5 ${groupIdx > 0 ? "border-t border-white/[0.08] pt-3.5" : ""}`}
                     >
-                      <div className="px-3.5 pb-1 font-mono text-label font-semibold uppercase tracking-[0.18em] text-night-ink-soft">
+                      <div className="px-3.5 pb-1 text-xs font-medium text-night-ink-soft">
                         {group.heading}
                       </div>
                       {group.items.map((item) => {
@@ -237,7 +278,7 @@ export function SiteHeader() {
                             href={item.href}
                             onClick={() => setOpen(false)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
+                            className={`flex items-center justify-between rounded-lg px-3.5 py-2 text-sm font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
                               active
                                 ? "border border-quantum/30 bg-quantum/10 text-white"
                                 : "border border-transparent text-night-ink-soft hover:bg-white/[0.06] hover:text-white"
@@ -259,7 +300,7 @@ export function SiteHeader() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => setOpen(false)}
-                          className="flex items-center justify-between rounded-xl border border-transparent px-3.5 py-2 text-sm font-medium text-night-ink-soft transition motion-reduce:transition-none hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                          className="flex items-center justify-between rounded-lg border border-transparent px-3.5 py-2 text-sm font-medium text-night-ink-soft transition motion-reduce:transition-none hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                         >
                           <span>API docs</span>
                           <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
@@ -270,9 +311,9 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="mt-4 border-t border-white/10 pt-4">
-                  <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-night-ink-soft">
+                  <div className="mb-3 flex items-center gap-2 text-xs text-night-ink-soft">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full bg-qtrust-400 shadow-[0_0_8px_rgba(45,212,191,0.65)]"
+                      className="h-2 w-2 shrink-0 rounded-full bg-qtrust-400"
                       aria-hidden="true"
                     />
                     <span className="whitespace-nowrap">{CHAIN.name} · live</span>
@@ -280,7 +321,7 @@ export function SiteHeader() {
                   <Link
                     href="/dashboard"
                     onClick={() => setOpen(false)}
-                    className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-quantum-soft px-4 py-2.5 text-xs font-semibold text-night transition hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+                    className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-quantum-soft px-4 py-2.5 text-xs font-semibold text-night transition hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                   >
                     Launch app
                     <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
@@ -292,65 +333,68 @@ export function SiteHeader() {
 
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
           >
-            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-white">
-              Q-Trust
-            </span>
-            <span
-              className="hidden h-4 w-px bg-white/15 sm:inline-block"
-              aria-hidden="true"
-            />
-            <span className="hidden whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-night-ink-soft sm:inline">
-              PQC assurance
-            </span>
+            <QTrustWordmark size="md" />
           </Link>
 
           <CommandPaletteTrigger />
         </div>
 
-        {/* Center primary navigation: machined floating glass instrument pill (4 links) */}
+        {/* Center primary navigation (4 links) */}
         <nav
+          ref={navRef}
           aria-label="Primary"
-          className="hidden shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md md:flex"
+          className="relative hidden shrink-0 items-center gap-1 rounded-lg border border-night-edge bg-night-raised p-1 md:flex"
         >
+          {indicator && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 left-0 top-1 z-0 rounded-md bg-night-elevated ring-1 ring-inset ring-night-edge-strong transition-[transform,width] duration-[var(--dur-glide)] ease-glide motion-reduce:transition-none"
+              style={{
+                width: indicator.w,
+                transform: `translate3d(${indicator.x}px, 0, 0)`,
+              }}
+            >
+              <span className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-quantum/80" />
+            </span>
+          )}
           {topNavItems.map((item) => {
-            const active = isActive(pathname ?? "", item.match);
+            const active = isActive(pathname, item.match);
             return (
               <Link
                 key={item.label}
+                ref={(el) => {
+                  linkRefs.current[item.label] = el;
+                }}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
+                className={`relative z-10 shrink-0 whitespace-nowrap rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-[var(--dur-micro)] ease-brand motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft ${
                   active
-                    ? "bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(103,232,249,0.28)]"
-                    : "text-night-ink-soft hover:bg-white/[0.07] hover:text-white"
+                    ? indicator
+                      ? "text-night-ink"
+                      : "bg-night-elevated text-night-ink"
+                    : "text-night-ink-soft hover:bg-night-elevated/50 hover:text-night-ink"
                 }`}
               >
                 {item.label}
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-3 bottom-[2px] h-[1.5px] rounded-full bg-quantum-soft transition-transform duration-200 motion-reduce:transition-none ${
-                    active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
-                  }`}
-                />
               </Link>
             );
           })}
         </nav>
 
-        {/* Right cluster: Base Sepolia status pill + Launch app CTA */}
+        {/* Right cluster: Network indicator + Launch app CTA */}
         <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-night-ink-soft lg:inline-flex">
+          <span className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-white/10 bg-night-raised px-2.5 py-1 text-xs font-medium text-night-ink-soft lg:inline-flex">
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-qtrust-400 shadow-[0_0_8px_rgba(45,212,191,0.65)]"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-qtrust-400"
               aria-hidden="true"
             />
             {CHAIN.name}
           </span>
           <Link
             href="/dashboard"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold text-night shadow-sm transition hover:bg-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-4 py-2 text-xs font-semibold text-night transition hover:bg-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night"
           >
             Launch app
             <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />

@@ -162,7 +162,7 @@ export default function RiskGauge({
             strokeLinecap="round"
             className={
               effectiveAnimate
-                ? "transition-[stroke-dashoffset] duration-[var(--dur-gauge,720ms)] ease-instrument motion-reduce:transition-none"
+                ? "transition-[stroke-dashoffset] duration-[var(--dur-gauge,300ms)] ease-instrument motion-reduce:transition-none"
                 : "transition-none"
             }
             style={{ transform: "rotate(-90deg)", transformOrigin: "50% 50%" }}
@@ -172,7 +172,7 @@ export default function RiskGauge({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <CountUp
             to={clampedScore}
-            duration={0.72}
+            duration={0.3}
             mode={effectiveAnimate ? "roll" : "instant"}
             className={cn("font-display tabular-nums leading-none", cfg.scoreClass, textClass)}
           />

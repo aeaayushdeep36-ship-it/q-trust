@@ -39,19 +39,6 @@ import {
 import { StatusPill } from "@/components/ui/status-pill";
 import { EmptyState } from "@/components/ui/state";
 
-function SectionMarker({ label }: { label: string }) {
-  return (
-    <div className="mb-2 flex items-center gap-2">
-      <span
-        className="h-px w-5 bg-qtrust-800/50"
-        aria-hidden="true"
-      />
-      <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-qtrust-800">
-        {label}
-      </span>
-    </div>
-  );
-}
 
 function AttestationRow({ att }: { att: VendorAttestationInfo }) {
   const safeHref = sanitizeUri(att.evidence_uri);
@@ -161,11 +148,8 @@ function VendorsInner() {
   if (vendor && !isVendor) {
     return (
       <div className="mx-auto max-w-md px-5 py-24 text-center sm:px-8">
-        <div className="rounded-2xl border border-border bg-canvas-raised p-8 shadow-sm">
-          <p className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-qtrust-800">
-            Vendor onboarding
-          </p>
-          <h1 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+        <div className="rounded-xl border border-border bg-canvas-raised p-8">
+          <h1 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
             Welcome to Q-Trust Vendor Portal
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -208,7 +192,6 @@ function VendorsInner() {
       <PageHero
         tone="canvas"
         compact
-        eyebrow="Vendor portal"
         title="Vendor portal"
         subtitle="Attestations issued by a vendor and product support lookups."
         actions={
@@ -229,18 +212,11 @@ function VendorsInner() {
 
         {vendor ? (
           <>
-            {/* Obsidian telemetry bar — dark tokens strictly scoped inside bg-night */}
-            <div className="mb-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-night-edge bg-night px-4 py-3 text-night-ink shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-quantum-soft"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
-                  REGISTRY.QUERY
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-label text-night-ink-soft">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-night-edge bg-night px-4 py-3 text-night-ink">
+              <span className="text-xs font-medium text-quantum-soft">
+                Registry summary
+              </span>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs text-night-ink-soft">
                 <span>
                   Issued:{" "}
                   <strong className="font-semibold text-night-ink tabular-nums">
@@ -250,19 +226,17 @@ function VendorsInner() {
                 <span>
                   Lookup:{" "}
                   <strong className="font-semibold text-night-ink">
-                    {productId || "—"}@{version || "—"}
+                    {productId || "-"}@{version || "-"}
                   </strong>
                 </span>
                 <span>
                   Algorithm:{" "}
                   <strong className="font-semibold text-quantum-soft">
-                    {algorithm || "—"}
+                    {algorithm || "-"}
                   </strong>
                 </span>
               </div>
             </div>
-
-            <SectionMarker label="01 · ISSUED ATTESTATIONS" />
             <SectionHeading>
               Attestations ({attestations.data?.attestations.length ?? 0})
             </SectionHeading>
@@ -303,12 +277,10 @@ function VendorsInner() {
             </div>
 
             <div className="mt-12">
-              <SectionMarker label="02 · PUBLISH ATTESTATION" />
               <AttestationForm vendor={vendor} />
             </div>
 
             <div className="mt-12">
-              <SectionMarker label="03 · PRODUCT SUPPORT LOOKUP" />
               <SectionHeading>Product support check</SectionHeading>
               <p className="mt-2 text-micro leading-6 text-muted-foreground">
                 Ask whether a specific product version supports a post-quantum

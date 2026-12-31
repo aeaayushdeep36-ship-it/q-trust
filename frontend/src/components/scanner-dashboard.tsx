@@ -17,6 +17,7 @@
  * shell: tab state, the rail, the contextual strip, the result badges and the
  * three thin lab tabs (06–08).
  */
+import { useEffect } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import SideChannelPanel from "@/components/side-channel-panel";
 import { PlanningPanel } from "@/components/planning-panel";
@@ -25,7 +26,7 @@ import AnomalyPanel from "@/components/anomaly-panel";
 import RLPlanViewer from "@/components/rl-plan-viewer";
 import { OperatorAccessPanel } from "@/components/operator-access";
 import { TABS, type TabId } from "./scanner/shared";
-import { SurfaceEyebrow } from "./scanner/shared-ui";
+
 import { ScanPanel } from "./scanner/scan-panel";
 import { RiskPanel } from "./scanner/risk-panel";
 import { CompliancePanel } from "./scanner/compliance-panel";
@@ -35,6 +36,30 @@ import { useScannerState } from "./scanner/use-scanner-state";
 
 export function ScannerDashboard() {
   const state = useScannerState();
+  const { setTab } = state;
+
+  // Guarded keyboard shortcuts (1-8) to switch scanner tabs when not typing.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const idx = Number(event.key) - 1;
+      if (Number.isInteger(idx) && idx >= 0 && idx < TABS.length) {
+        setTab(TABS[idx].id);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setTab]);
 
   /* ---- Render ---- */
 
@@ -74,82 +99,64 @@ export function ScannerDashboard() {
           document's `overflow-x: clip` — no scrollbar, no affordance, trailing
           tabs unreachable. On phones it becomes a two-column grid instead, which
           is tidier than a ragged wrap and keeps every tab visible and tappable. */}
-      <Tabs.List
-        aria-label="Scanner surfaces"
-        className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-border bg-canvas-raised p-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:flex sm:flex-wrap sm:items-center"
-      >
-        {TABS.map((entry) => {
-          const Icon = entry.icon;
-          const badge = badges[entry.id];
-          return (
-            <Tabs.Trigger
-              key={entry.id}
-              value={entry.id}
-              data-badge={badge || undefined}
-              className="qtab group inline-flex items-center justify-start gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground transition duration-150 ease-out hover:bg-neutral-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-1 data-[state=active]:bg-night data-[state=active]:text-night-ink data-[state=active]:shadow-sm data-[state=active]:hover:bg-night sm:px-3 sm:text-[13px]"
-            >
-              <Icon
-                className="h-3.5 w-3.5 shrink-0 opacity-60 transition-opacity group-data-[state=active]:opacity-100"
-                aria-hidden="true"
-              />
-              {entry.label}
-            </Tabs.Trigger>
-          );
-        })}
-      </Tabs.List>
+      <div className="sticky top-[4.25rem] z-20 -mx-1 mt-4 bg-canvas px-1 py-1.5">
+        <Tabs.List
+          aria-label="Scanner surfaces"
+          className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-canvas-raised p-1 shadow-[var(--shadow-control-light)] sm:flex sm:flex-wrap sm:items-center"
+        >
+          {TABS.map((entry) => {
+            const Icon = entry.icon;
+            const badge = badges[entry.id];
+            return (
+              <Tabs.Trigger
+                key={entry.id}
+                value={entry.id}
+                data-badge={badge || undefined}
+                className="qtab group inline-flex cursor-pointer items-center justify-start gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition duration-[var(--dur-micro)] ease-brand hover:bg-neutral-surface hover:text-foreground active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 focus-visible:ring-offset-1 data-[state=active]:bg-night data-[state=active]:text-night-ink data-[state=active]:hover:bg-night sm:px-3 sm:text-[13px]"
+              >
+                <Icon
+                  className="h-3.5 w-3.5 shrink-0 opacity-60 transition-opacity group-data-[state=active]:opacity-100"
+                  aria-hidden="true"
+                />
+                {entry.label}
+              </Tabs.Trigger>
+            );
+          })}
+        </Tabs.List>
+      </div>
 
-      {/* Contextual strip — what the active surface is for, and what state it is
-          already holding. This is the difference between eight labels and a
-          product: the rail says where you are, this says what you will find. */}
+      {/* Contextual strip describing the active workspace tab */}
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 border-t border-border pt-3">
-        <p className="max-w-2xl text-micro leading-5 text-muted-foreground">
-          <span className="mr-2 font-mono text-label uppercase tracking-[0.2em] text-muted-foreground">
-            {activeTab.step}
-          </span>
+        <p className="max-w-2xl text-xs leading-5 text-muted-foreground">
           {activeTab.purpose}
         </p>
-        <p className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {state.scanResult
             ? `${state.scanResult.summary.totalFindings} findings · ${state.scanResult.summary.algorithmsDetected.length} algorithms`
-            : "no scan yet"}
+            : "No scan yet"}
         </p>
       </div>
 
-      {/* ==================== 01 · SCAN ==================== */}
       <ScanPanel state={state} />
-
-      {/* ==================== 02 · RISK SCORES ==================== */}
       <RiskPanel state={state} />
-
-      {/* ==================== 03 · COMPLIANCE ==================== */}
       <CompliancePanel state={state} />
-
-      {/* ==================== 04 · ROADMAP ==================== */}
       <RoadmapPanel state={state} />
-
-      {/* ==================== 05 · EVIDENCE ==================== */}
       <EvidencePanel state={state} />
 
-      {/* ==================== 06 · SIDE CHANNEL ==================== */}
       <Tabs.Content value="sidechannel" className="panel-in mt-5 focus-visible:outline-none">
-        <SurfaceEyebrow index="06 / leakage" />
-        <div className="mt-3 max-w-xl">
+        <div className="max-w-xl">
           <SideChannelPanel />
         </div>
       </Tabs.Content>
 
-      {/* ==================== 07 · AI PLANNER ==================== */}
       <Tabs.Content value="planner" className="panel-in mt-5 focus-visible:outline-none">
-        <SurfaceEyebrow index="07 / ordering" />
-        <div className="mt-3 max-w-3xl">
+        <div className="max-w-3xl">
           <PlanningPanel />
         </div>
       </Tabs.Content>
 
-      {/* ==================== 08 · AI & GPU LAB ==================== */}
       <Tabs.Content value="lab" className="panel-in mt-5 focus-visible:outline-none">
-        <SurfaceEyebrow index="08 / lab" />
-        <div className="mt-3 space-y-4">
+        <div className="space-y-4">
           <QuantumThreatPanel />
           <AnomalyPanel />
           <RLPlanViewer />

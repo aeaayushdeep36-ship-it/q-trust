@@ -57,27 +57,20 @@ function PanelSkeleton({ rows = 4 }: { rows?: number }) {
 
 /** Numbered instrument section label paired with the shared `SectionHeading`. */
 function InstrumentHeader({
-  index,
   title,
   meta,
   className = "mt-12",
 }: {
-  index: string;
+  index?: string;
   title: string;
   meta?: string;
   className?: string;
 }) {
   return (
     <div className={`flex flex-wrap items-baseline justify-between gap-2 ${className}`}>
-      <div className="flex items-center gap-2.5">
-        <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-qtrust-800">
-          {index}
-        </span>
-        <span className="h-px w-4 bg-border" aria-hidden="true" />
-        <SectionHeading className="mt-0">{title}</SectionHeading>
-      </div>
+      <SectionHeading className="mt-0">{title}</SectionHeading>
       {meta ? (
-        <span className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {meta}
         </span>
       ) : null}
@@ -85,18 +78,16 @@ function InstrumentHeader({
   );
 }
 
-/** Cryptographic instrument KPI telemetry card.
+/** KPI summary card.
  *  `variant="obsidian"` anchors the primary metric (Verified migrations) on a
- *  dark instrument surface where `text-quantum-soft` and `text-night-ink-soft`
- *  remain strictly scoped. */
+ *  dark surface where `text-quantum-soft` and `text-night-ink-soft` remain scoped. */
 function Stat({
-  index,
   label,
   value,
   sub,
   variant = "light",
 }: {
-  index: string;
+  index?: string;
   label: string;
   value: string;
   sub?: string;
@@ -106,36 +97,29 @@ function Stat({
 
   return (
     <Panel
-      className={`card-lift relative overflow-hidden ${
+      className={`relative overflow-hidden ${
         isObsidian
-          ? "border-night-edge bg-night text-night-ink shadow-sm"
+          ? "border-night-edge bg-night text-night-ink"
           : "border-border bg-canvas-raised text-foreground"
       }`}
     >
-      {/* Top specular hairline */}
-      <span
-        className={`pointer-events-none block h-px w-full ${
-          isObsidian ? "bg-quantum/60" : "bg-qtrust-800/35"
-        }`}
-        aria-hidden="true"
-      />
       <PanelBody className="p-5">
         <div className="flex items-center justify-between gap-3">
           <p
-            className={`font-mono text-label font-semibold uppercase tracking-[0.2em] ${
+            className={`text-xs font-medium ${
               isObsidian ? "text-quantum-soft" : "text-muted-foreground"
             }`}
           >
-            {index} / {label}
+            {label}
           </p>
           {isObsidian ? (
-            <span className="inline-flex items-center rounded-full border border-night-edge bg-night-raised px-2 py-0.5 font-mono text-label uppercase tracking-[0.12em] text-quantum-soft">
+            <span className="inline-flex items-center rounded-md border border-night-edge bg-night-raised px-2 py-0.5 text-xs font-medium text-quantum-soft">
               Verified
             </span>
           ) : null}
         </div>
         <p
-          className={`mt-3 font-display text-3xl font-semibold tabular-nums tracking-[-0.04em] ${
+          className={`mt-2.5 font-display text-3xl font-semibold tabular-nums tracking-[-0.04em] ${
             isObsidian ? "text-night-ink" : "text-foreground"
           }`}
         >
@@ -143,7 +127,7 @@ function Stat({
         </p>
         {sub ? (
           <p
-            className={`mt-1.5 text-micro ${
+            className={`mt-1.5 text-xs ${
               isObsidian ? "text-night-ink-soft" : "text-muted-foreground"
             }`}
           >
@@ -177,7 +161,7 @@ function AuditStatus({ code, exists }: { code: number | null; exists: boolean })
   );
 }
 
-/** Architectural observatory card used for the wallet/role gates. */
+/** Centered card used for the wallet/role gates. */
 function CenteredNote({
   title,
   children,
@@ -186,16 +170,9 @@ function CenteredNote({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-lg px-5 py-20 sm:px-8 sm:py-24">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-canvas-raised p-8 text-center shadow-sm">
-        <span
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-qtrust-800"
-          aria-hidden="true"
-        />
-        <p className="font-mono text-label font-semibold uppercase tracking-[0.22em] text-qtrust-800">
-          ORG.PORTAL // BASE-84532
-        </p>
-        <h1 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground">
+    <div className="mx-auto max-w-lg px-5 py-16 sm:px-8 sm:py-20">
+      <div className="rounded-xl border border-border bg-canvas-raised p-8 text-center">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground">
           {title}
         </h1>
         {children}
@@ -294,7 +271,6 @@ function DashboardInner() {
       <PageHero
         tone="canvas"
         compact
-        eyebrow="ORG.CONSOLE // MIGRATION TELEMETRY"
         title="Org dashboard"
         subtitle={<span className="break-all font-mono text-xs">{org}</span>}
         badges={[
@@ -315,21 +291,18 @@ function DashboardInner() {
       <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Stat
-            index="01"
-            label="TOTAL"
+            label="Total migrations"
             value={String(p?.total_migrations ?? 0)}
             sub="Total migrations tracked"
           />
           <Stat
-            index="02"
-            label="VERIFIED"
+            label="Verified"
             value={String(p?.verified_migrations ?? 0)}
             sub="On-chain verified attestations"
             variant="obsidian"
           />
           <Stat
-            index="03"
-            label="PENDING"
+            label="Pending"
             value={String(p?.unverified_migrations ?? 0)}
             sub="Awaiting verification proof"
           />

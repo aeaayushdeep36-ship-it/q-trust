@@ -236,25 +236,21 @@ export function OperatorAccessPanel({
   if (variant === "strip") {
     return (
       <details className="group">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-canvas-raised/90 px-3.5 py-1.5 text-micro font-medium text-muted-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur-sm transition hover:border-qtrust-600/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border bg-canvas-raised px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-qtrust-600/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 [&::-webkit-details-marker]:hidden">
           <span
             className={`h-1.5 w-1.5 rounded-full ${hasCredential ? "bg-success" : "bg-muted-foreground"}`}
             aria-hidden="true"
           />
-          <span className="font-mono text-label font-semibold uppercase tracking-[0.14em] text-foreground">
+          <span className="font-medium text-foreground">
             Operator access
           </span>
-          <span aria-hidden="true" className="text-border">|</span>
-          <span className="font-mono text-label uppercase tracking-[0.1em]">
+          <span aria-hidden="true" className="text-border">·</span>
+          <span>
             {hasCredential ? credentialLabel : "optional"}
           </span>
         </summary>
-        <div className="relative mt-3 overflow-hidden rounded-xl border border-border bg-canvas-raised p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)]">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-qtrust-500/45 to-transparent"
-          />
-          <p className="max-w-prose text-micro leading-6 text-muted-foreground">
+        <div className="mt-3 rounded-xl border border-border bg-canvas-raised p-4">
+          <p className="max-w-prose text-xs leading-6 text-muted-foreground">
             Server-side scans, the AI planner, evidence creation, GPU analysis,
             relayer submissions, workspace writes, webhook mutations and
             credential issuance require the caller&rsquo;s own key. Public
@@ -270,25 +266,15 @@ export function OperatorAccessPanel({
   return (
     <details
       open={defaultOpen}
-      className="relative overflow-hidden rounded-xl border border-border bg-canvas-raised p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="rounded-xl border border-border bg-canvas-raised p-4"
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-qtrust-500/45 to-transparent"
-      />
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 [&::-webkit-details-marker]:hidden">
-        <span className="inline-flex items-center gap-2">
-          <span className="font-mono text-label font-semibold uppercase tracking-[0.16em] text-qtrust-800">
-            OPERATOR.VAULT
-          </span>
-          <span aria-hidden="true" className="text-border">/</span>
-          <span>Operator access</span>
-        </span>
+        <span>Operator access</span>
         <StatusPill tone={hasCredential ? "success" : "neutral"}>
           {hasCredential ? credentialLabel : "no key"}
         </StatusPill>
       </summary>
-      <p className="mt-3 max-w-prose text-micro leading-6 text-muted-foreground">
+      <p className="mt-3 max-w-prose text-xs leading-6 text-muted-foreground">
         Server-side scans, the AI planner, evidence creation, GPU analysis,
         relayer submissions, workspace writes, webhook mutations and credential
         issuance require the caller&rsquo;s own key. Public verification, risk

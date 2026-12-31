@@ -146,7 +146,7 @@ describe("/v/[id] unreachable-branch CLI snippet (audit H-7)", () => {
       params: Promise.resolve({ id }),
     })) as ReactElement;
     const text = allTextIn(tree);
-    expect(text).toContain("Verification not configured");
+    expect(text).toContain("This deployment cannot read attestations yet.");
     expect(text).toContain("no contract registry is");
     expect(text).not.toContain("not responding");
     // The independent-verify CLI path stays available in this state too.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Reveal, ScrollProgress } from "@/components/scroll-effects.client";
+import { ScrollProgress } from "@/components/scroll-effects.client";
 import { PageHero } from "@/components/ui/page-hero";
 import { ScrollX } from "@/components/ui/scroll-x";
 import { ArrowRightIcon, CheckIcon } from "@/app/icons";
@@ -24,7 +24,7 @@ const ROWS: Row[] = [
     cells: ["12+ languages + manifests", "Manual, partial", "Often code-only", "Snapshot only"],
   },
   {
-    capability: "Ranks risk by exposure — not just the algorithm name",
+    capability: "Ranks risk by exposure, not just the algorithm name",
     cells: ["GNN-ranked by impact", "No", "Rarely", "No"],
   },
   {
@@ -36,7 +36,7 @@ const ROWS: Row[] = [
     cells: ["EIP-712 · Base L2", "No", "No", "No"],
   },
   {
-    capability: "Open verification — no wallet, no account required",
+    capability: "Open verification with no wallet or account required",
     cells: ["Yes", "n/a", "No", "No"],
   },
   {
@@ -56,46 +56,25 @@ export default function ComparePage() {
       <main>
         <PageHero
           tone="night"
-          eyebrow="The alternatives, honestly"
-          title={
-            <>
-              The difference between a report and a{" "}
-              <span className="text-quantum-soft">record.</span>
-            </>
-          }
-          subtitle="Plenty of tools will tell you what cryptography you run. Almost none make the migration provable to the people who have to trust it — your auditors, your vendors, your future selves. That is the gap Q-Trust closes."
+          title="The difference between a report and a record."
+          subtitle="Plenty of tools will tell you what cryptography you run. Almost none make the migration provable to the people who have to trust it: your auditors, your vendors, and your future selves. That is the gap Q-Trust closes."
         />
 
         <section className="bg-night" aria-labelledby="matrix-heading">
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-            <Reveal variant="rise">
-              <h2
-                id="matrix-heading"
-                className="font-display mb-8 max-w-2xl text-2xl font-semibold tracking-[-0.04em] sm:text-3xl"
-              >
-                What each option actually covers
-              </h2>
-            </Reveal>
-            <Reveal variant="rise" delay={80}>
-              <div className="overflow-hidden rounded-2xl border border-night-edge bg-night-raised shadow-2xl shadow-black/30">
-                <div
-                  className="h-px w-full bg-gradient-to-r from-transparent via-quantum/60 to-transparent"
-                  aria-hidden="true"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-night-edge bg-night/70 px-5 py-3">
-                  <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-quantum-soft">
-                    MATRIX.SPEC // 07 CAPABILITIES
-                  </span>
-                  <span className="font-mono text-label uppercase tracking-[0.16em] text-night-ink-soft">
-                    PORTABLE PROOF BENCHMARK
-                  </span>
-                </div>
-                <ScrollX label="Comparison of migration approaches (scroll horizontally on small screens)">
-                  <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
-                    <caption className="sr-only">
-                      Comparison of Q-Trust against a spreadsheet, a point scanner,
-                      and a one-time audit across seven capabilities.
-                    </caption>
+            <h2
+              id="matrix-heading"
+              className="font-display mb-8 max-w-2xl text-2xl font-semibold tracking-[-0.04em] sm:text-3xl"
+            >
+              What each option actually covers
+            </h2>
+            <div className="overflow-hidden rounded-xl border border-night-edge bg-night-raised">
+              <ScrollX label="Comparison of migration approaches (scroll horizontally on small screens)">
+                <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
+                  <caption className="sr-only">
+                    Comparison of Q-Trust against a spreadsheet, a point scanner,
+                    and a one-time audit across 7 capabilities.
+                  </caption>
                     <thead>
                       <tr className="border-b border-night-edge bg-night/50">
                         {COLUMNS.map((col, i) => (
@@ -147,10 +126,9 @@ export default function ComparePage() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </ScrollX>
-              </div>
-            </Reveal>
+                </table>
+              </ScrollX>
+            </div>
             <p className="mt-6 max-w-3xl text-xs leading-6 text-night-ink-soft">
               Q-Trust is the only option here that keeps the evidence portable: an
               attestation anchored on-chain can be checked by anyone, with no
@@ -160,47 +138,36 @@ export default function ComparePage() {
           </div>
         </section>
 
-        {/* CTA */}
         <section className="bg-night text-night-ink" aria-labelledby="compare-cta-heading">
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-            <Reveal variant="rise">
-              <div className="relative overflow-hidden rounded-3xl border border-night-edge bg-night-raised p-8 sm:p-10 lg:p-12">
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-quantum/60 to-transparent"
-                  aria-hidden="true"
-                />
-                <div
-                  className="hero-grid pointer-events-none absolute inset-0 opacity-40"
-                  aria-hidden="true"
-                />
-                <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-                  <h2
-                    id="compare-cta-heading"
-                    className="font-display max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
+            <div className="rounded-xl border border-night-edge bg-night-raised p-8 sm:p-10 lg:p-12">
+              <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+                <h2
+                  id="compare-cta-heading"
+                  className="font-display max-w-3xl text-3xl font-semibold leading-[0.98] tracking-[-0.04em] sm:text-5xl"
+                >
+                  See the gap for yourself.
+                </h2>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/scanner"
+                    className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night-raised motion-reduce:transition-none"
                   >
-                    See the gap <span className="text-quantum-soft">for yourself.</span>
-                  </h2>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/scanner"
-                      className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      Run a scan{" "}
-                      <ArrowRightIcon
-                        className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                    <Link
-                      href="/why-now"
-                      className="inline-flex items-center gap-2 rounded-full border border-night-ink-soft/70 bg-night/60 px-6 py-3.5 text-sm font-semibold text-night-ink transition hover:-translate-y-0.5 hover:border-quantum-soft/80 hover:bg-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-                    >
-                      Why the threat is now
-                    </Link>
-                  </div>
+                    Run a scan{" "}
+                    <ArrowRightIcon
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                  <Link
+                    href="/why-now"
+                    className="inline-flex items-center gap-2 rounded-full border border-night-ink-soft/70 bg-night/60 px-6 py-3.5 text-sm font-semibold text-night-ink transition hover:border-quantum-soft/80 hover:bg-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night-raised motion-reduce:transition-none"
+                  >
+                    Why the threat is now
+                  </Link>
                 </div>
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
       </main>

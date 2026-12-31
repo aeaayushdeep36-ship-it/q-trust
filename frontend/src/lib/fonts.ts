@@ -4,22 +4,17 @@
  * Three roles, one source of truth (consumed by the `@theme` block in
  * `globals.css`):
  *
- *   --font-display   Inter Tight    oversized editorial headings
- *   --font-sans      Inter          body copy and UI
- *   --font-mono      JetBrains Mono hashes, IDs, technical metadata
+ *   --font-display   Inter Tight         clean, spaced display headings
+ *   --font-sans      Inter               crisp UI and body copy
+ *   --font-brand     Oxanium             distinct geometric wordmark for Q-Trust
+ *   --font-mono      JetBrains Mono      hashes, IDs, technical metadata
  *
  * `next/font` downloads these at build time and serves them from `/_next`,
  * so no request leaves the origin on the critical path: the CSP
  * (`font-src 'self'`) stays tight and a third-party font host can never
  * become a single point of failure for first paint.
- *
- * `adjustFontFallback` (on by default) emits a metric-matched local fallback,
- * which is what keeps CLS near zero across the swap — `e2e/cwv-budget.spec.ts`
- * asserts CLS <= 0.1. `preload` is enabled only for the two faces that paint
- * above the fold; the mono face is decorative at first paint and would
- * otherwise add a third critical-path request for no measurable LCP gain.
  */
-import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Inter, Inter_Tight, JetBrains_Mono, Oxanium } from "next/font/google";
 
 export const fontSans = Inter({
   subsets: ["latin"],
@@ -29,8 +24,16 @@ export const fontSans = Inter({
 
 export const fontDisplay = Inter_Tight({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
   variable: "--font-inter-tight",
+});
+
+export const fontBrand = Oxanium({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+  variable: "--font-oxanium",
 });
 
 export const fontMono = JetBrains_Mono({
@@ -40,9 +43,10 @@ export const fontMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-/** All three CSS-variable classes, applied once on `<html>`. */
+/** All four CSS-variable classes, applied once on `<html>`. */
 export const fontVariables = [
   fontSans.variable,
   fontDisplay.variable,
+  fontBrand.variable,
   fontMono.variable,
 ].join(" ");

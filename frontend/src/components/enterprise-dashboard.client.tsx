@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OperatorAccessInline } from "@/components/operator-access";
-import { CountUp } from "@/components/ui/count-up.client";
+
 import { apiPostJson, OperatorKeyRequiredError } from "@/lib/api";
 
 type EnterpriseRole =
@@ -1276,25 +1276,25 @@ export function EnterpriseDashboard() {
       {activeTab === "overview" && (
         <div role="tabpanel" id="ent-panel-overview" aria-labelledby="ent-tab-overview" tabIndex={0} className="panel-in mt-6 space-y-6 focus-visible:outline-none">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
-              <p className="text-xs uppercase text-night-ink-soft">PQC Readiness Score</p>
+            <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5">
+              <p className="text-xs font-medium text-night-ink-soft">PQC Readiness Score</p>
               <p className="mt-2 text-3xl font-bold tabular-nums text-quantum">
                 {scorecard?.scorecard.status === "no_data" ? (
                   "No data"
                 ) : scorecard ? (
-                  <CountUp to={scorecard.scorecard.readinessScore} suffix="/100" />
+                  `${scorecard.scorecard.readinessScore}/100`
                 ) : (
-                  "—"
+                  "-"
                 )}
               </p>
               <p className="mt-1 text-xs text-night-ink-soft">
                 Grade: <strong>{scorecard?.scorecard.grade ?? "N/A"}</strong>
               </p>
             </div>
-            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
-              <p className="text-xs uppercase text-night-ink-soft">Migration Progress</p>
+            <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5">
+              <p className="text-xs font-medium text-night-ink-soft">Migration Progress</p>
               <p className="mt-2 text-3xl font-bold tabular-nums text-night-success">
-                <CountUp to={scorecard?.migrationProgressPct ?? 0} suffix="%" />
+                {`${scorecard?.migrationProgressPct ?? 0}%`}
               </p>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-night-edge">
                 <div
@@ -1303,20 +1303,20 @@ export function EnterpriseDashboard() {
                 />
               </div>
             </div>
-            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
-              <p className="text-xs uppercase text-night-ink-soft">HNDL Exposure Index</p>
+            <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5">
+              <p className="text-xs font-medium text-night-ink-soft">HNDL Exposure Index</p>
               <p className="mt-2 text-3xl font-bold tabular-nums text-night-warning">
-                <CountUp to={scorecard ? scorecard.scorecard.hndlExposureIndex : 0} />
+                {scorecard ? scorecard.scorecard.hndlExposureIndex : 0}
               </p>
               <p className="mt-1 text-xs tabular-nums text-night-ink-soft">
                 {scorecard?.scorecard.quantumVulnerableAssets ?? 0} quantum-vulnerable ·{" "}
                 {scorecard?.scorecard.brokenClassicalAssets ?? 0} broken classical
               </p>
             </div>
-            <div className="card-lift rounded-xl border border-night-edge bg-night-raised/85 p-5 shadow-sm hover:border-quantum/30">
-              <p className="text-xs uppercase text-night-ink-soft">Estimated Effort</p>
+            <div className="rounded-xl border border-night-edge bg-night-raised/85 p-5">
+              <p className="text-xs font-medium text-night-ink-soft">Estimated Effort</p>
               <p className="mt-2 text-3xl font-bold tabular-nums text-white">
-                <CountUp to={scorecard ? scorecard.scorecard.estimatedTotalEffortDays : 0} suffix="d" />
+                {`${scorecard ? scorecard.scorecard.estimatedTotalEffortDays : 0}d`}
               </p>
               <p className="mt-1 text-xs tabular-nums text-night-ink-soft">
                 Across {scorecard?.scorecard.totalAssets ?? 0} tracked crypto assets

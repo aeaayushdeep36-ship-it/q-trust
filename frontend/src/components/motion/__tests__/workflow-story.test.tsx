@@ -71,9 +71,9 @@ describe("WorkflowStory", () => {
     expect(screen.getByText("Scan")).toBeInTheDocument();
     expect(screen.getByText("Plan")).toBeInTheDocument();
     expect(screen.getByText("Attest")).toBeInTheDocument();
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
   });
 
   it("labels the section by its heading", () => {
@@ -87,7 +87,7 @@ describe("WorkflowStory", () => {
     expect(document.getElementById("workflow-heading")?.textContent).toMatch(/More traceability\./);
   });
 
-  it("carries the per-step meta copy and counters", () => {
+  it("carries the per-step meta copy", () => {
     installMatchMedia(false);
     installIntersection(true);
     render(<WorkflowStory />);
@@ -95,9 +95,6 @@ describe("WorkflowStory", () => {
     expect(screen.getByText("12+ source languages / 10+ manifest formats")).toBeInTheDocument();
     expect(screen.getByText("NIST / CNSA / GNN-ranked")).toBeInTheDocument();
     expect(screen.getByText("EIP-712 / UUPS / hash-only")).toBeInTheDocument();
-    expect(screen.getByText("01 / 03")).toBeInTheDocument();
-    expect(screen.getByText("02 / 03")).toBeInTheDocument();
-    expect(screen.getByText("03 / 03")).toBeInTheDocument();
   });
 
   it("keeps the static token layout for reduced-motion visitors", () => {
