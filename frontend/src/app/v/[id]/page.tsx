@@ -201,7 +201,7 @@ crypto-inspector verify ${safeAssetId}`}</code>
             Verified at {new Date(verification.verified_at * 1000).toISOString()}
           </span>
           <a
-            href={`${verification.chain_id === 8453 ? "https://basescan.org" : "https://sepolia.basescan.org"}/address/${verification.org_did}`}
+            href={`${verification.chain_id === 8453 ? "https://basescan.org" : "https://sepolia.basescan.org"}/address/${encodeURIComponent(verification.org_did)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-medium text-qtrust-800 transition motion-reduce:transition-none hover:text-qtrust-900 hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800"

@@ -39,7 +39,7 @@ describe("SiteFooter", () => {
     for (const label of ["API reference", "Documentation", "GitHub", "Block explorer"]) {
       const link = screen.getByRole("link", { name: label });
       expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noreferrer");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
     for (const label of ["Scanner", "Dashboard", "Pricing", "Evaluation integrity"]) {
       expect(screen.getByRole("link", { name: label })).not.toHaveAttribute("target");

@@ -257,7 +257,7 @@ export function SiteHeader() {
                         <a
                           href={docsHref}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           onClick={() => setOpen(false)}
                           className="flex items-center justify-between rounded-xl border border-transparent px-3.5 py-2 text-sm font-medium text-night-ink-soft transition motion-reduce:transition-none hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                         >

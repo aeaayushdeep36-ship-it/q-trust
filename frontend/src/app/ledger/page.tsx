@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ledger" },
 };
 
+const SECONDARY_LINKS = [
+  { href: "/passport", label: "Quantum Readiness Passport" },
+  { href: "/pqc-lab", label: "PQC verification lab" },
+  { href: "/certify", label: "Verify certification bundle" },
+] as const;
+
 export default function LedgerPage() {
   return (
     <main className="flex-1 bg-canvas text-foreground">
@@ -31,24 +37,15 @@ export default function LedgerPage() {
             Run a live scan{" "}
             <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-          <Link
-            href="/passport"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas-raised px-4 py-2 font-semibold text-foreground transition hover:border-qtrust-800 hover:text-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none"
-          >
-            Quantum Readiness Passport
-          </Link>
-          <Link
-            href="/pqc-lab"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas-raised px-4 py-2 font-semibold text-foreground transition hover:border-qtrust-800 hover:text-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none"
-          >
-            PQC verification lab
-          </Link>
-          <Link
-            href="/certify"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas-raised px-4 py-2 font-semibold text-foreground transition hover:border-qtrust-800 hover:text-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none"
-          >
-            Verify certification bundle
-          </Link>
+          {SECONDARY_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas-raised px-4 py-2 font-semibold text-foreground transition hover:border-qtrust-800 hover:text-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas motion-reduce:transition-none"
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
       </PageHero>
 

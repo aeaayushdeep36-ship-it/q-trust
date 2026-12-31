@@ -22,9 +22,20 @@ function readCachedHealth(): HealthPayload | null {
   try {
     const raw = sessionStorage.getItem(HEALTH_CACHE_KEY);
     if (!raw) return null;
-    const cached = JSON.parse(raw) as { at: number; health: HealthPayload };
-    if (Date.now() - cached.at > HEALTH_CACHE_TTL_MS) return null;
-    return cached.health;
+    const cached: unknown = JSON.parse(raw);
+    if (!cached || typeof cached !== "object") return null;
+    const { at, health } = cached as { at?: unknown; health?: unknown };
+    if (typeof at !== "number" || Date.now() - at > HEALTH_CACHE_TTL_MS) return null;
+    if (
+      !health ||
+      typeof health !== "object" ||
+      typeof (health as HealthPayload).status !== "string" ||
+      typeof (health as HealthPayload).chain_id !== "number" ||
+      typeof (health as HealthPayload).relayer !== "string"
+    ) {
+      return null;
+    }
+    return health as HealthPayload;
   } catch {
     return null;
   }

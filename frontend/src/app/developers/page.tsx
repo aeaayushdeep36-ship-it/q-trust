@@ -109,7 +109,7 @@ export default function DevelopersPage() {
               <a
                 href={`${API_DOCS_URL.replace(/\/$/, "")}/docs`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-quantum-soft transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night motion-reduce:transition-none"
               >
                 Full API reference

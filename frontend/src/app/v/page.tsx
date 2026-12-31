@@ -143,34 +143,21 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
               Start your own scan
               <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link
-              href="/passport"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-            >
-              Quantum Readiness Passport
-              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/pqc-lab"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-            >
-              PQC verification lab
-              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/certify"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-            >
-              Verify a certification bundle
-              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/#workflow"
-              className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-            >
-              How the protocol works
-              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            {[
+              { href: "/passport", label: "Quantum Readiness Passport" },
+              { href: "/pqc-lab", label: "PQC verification lab" },
+              { href: "/certify", label: "Verify a certification bundle" },
+              { href: "/#workflow", label: "How the protocol works" },
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex items-center gap-2 text-muted-foreground underline decoration-border underline-offset-8 transition motion-reduce:transition-none hover:text-foreground hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+              >
+                {link.label}
+                <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ))}
           </div>
         </section>
       </div>

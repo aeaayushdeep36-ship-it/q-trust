@@ -87,7 +87,7 @@ function AttestationRow({ att }: { att: VendorAttestationInfo }) {
           <a
             href={safeHref}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="text-micro font-medium text-qtrust-800 underline decoration-qtrust-800/30 underline-offset-4 transition motion-reduce:transition-none hover:text-qtrust-900 hover:decoration-qtrust-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-800"
           >
             evidence

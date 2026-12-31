@@ -72,7 +72,7 @@ describe("SiteHeader", () => {
     const docs = within(sidebarNav).getByRole("link", { name: /API docs/ });
     expect(docs.getAttribute("href")).toContain("/docs");
     expect(docs).toHaveAttribute("target", "_blank");
-    expect(docs).toHaveAttribute("rel", "noreferrer");
+    expect(docs).toHaveAttribute("rel", "noopener noreferrer");
 
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
